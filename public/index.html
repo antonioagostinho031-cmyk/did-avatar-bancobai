@@ -1,0 +1,1527 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>D-ID Avatar Studio — Banco bai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.11.0/dist/tabler-icons.min.css">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:      #0A0A0F;
+  --surface: #12121A;
+  --card:    #1A1A26;
+  --border:  rgba(120,100,255,.2);
+  --accent:  #7B5FFF;
+  --teal:    #00E5C3;
+  --text:    #E8E8F0;
+  --muted:   #888899;
+  --err:     #FF5C7A;
+  --warn:    #FFB547;
+}
+body { font-family:'DM Sans',sans-serif; background:var(--bg); color:var(--text); min-height:100vh; }
+
+/* ── header ── */
+.hdr { background:#0D0D1A; border-bottom:1px solid var(--border); padding:18px 28px;
+       display:flex; align-items:center; justify-content:space-between; }
+.logo { display:flex; align-items:center; gap:12px; }
+.logo-box { width:40px; height:40px; border-radius:10px;
+  background:linear-gradient(135deg,var(--accent),var(--teal));
+  display:flex; align-items:center; justify-content:center;
+  font-family:'Space Mono',monospace; font-size:12px; font-weight:700; color:#fff; }
+.logo-name { font-size:18px; font-weight:600; letter-spacing:-.3px; }
+.logo-sub  { font-size:10px; color:var(--muted); font-family:'Space Mono',monospace;
+             letter-spacing:1px; text-transform:uppercase; }
+.badge { display:flex; align-items:center; gap:7px; background:rgba(0,229,195,.08);
+         border:1px solid rgba(0,229,195,.25); border-radius:20px; padding:6px 14px;
+         font-size:12px; color:var(--teal); font-family:'Space Mono',monospace; }
+.dot { width:7px; height:7px; border-radius:50%; background:var(--teal); animation:pulse 2s infinite; }
+@keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.35} }
+
+/* ── layout ── */
+.body { display:grid; grid-template-columns:268px 1fr; min-height:calc(100vh - 77px); }
+.sidebar { background:var(--surface); border-right:1px solid var(--border); padding:18px 14px;
+           display:flex; flex-direction:column; gap:4px; }
+.s-title { font-size:10px; font-family:'Space Mono',monospace; letter-spacing:1.5px;
+           text-transform:uppercase; color:var(--muted); margin:14px 0 6px 6px; }
+.nav { display:flex; align-items:center; gap:10px; padding:10px 12px; border-radius:8px;
+       cursor:pointer; font-size:13.5px; color:var(--muted); transition:.15s;
+       border:1px solid transparent; }
+.nav:hover { background:rgba(123,95,255,.08); color:var(--text); border-color:var(--border); }
+.nav.on { background:rgba(123,95,255,.15); color:var(--accent); border-color:rgba(123,95,255,.3); font-weight:500; }
+.nav i { font-size:16px; width:20px; text-align:center; }
+.nbadge { margin-left:auto; background:var(--accent); color:#fff;
+          font-size:10px; padding:2px 7px; border-radius:10px; font-weight:600; }
+
+/* ── main ── */
+.main { padding:28px; overflow-y:auto; }
+.panel { display:none; } .panel.on { display:block; }
+.ph { margin-bottom:22px; }
+.ph h1 { font-size:21px; font-weight:600; letter-spacing:-.4px; margin-bottom:5px; }
+.ph p  { font-size:13px; color:var(--muted); line-height:1.6; }
+
+/* ── steps ── */
+.steps { display:flex; border:1px solid var(--border); border-radius:10px; overflow:hidden; margin-bottom:22px; }
+.step  { flex:1; padding:11px 14px; font-size:11.5px; color:var(--muted);
+         background:var(--surface); display:flex; align-items:center; gap:7px;
+         border-right:1px solid var(--border); font-family:'Space Mono',monospace; }
+.step:last-child { border-right:none; }
+.step.on   { background:rgba(123,95,255,.1); color:var(--accent); }
+.step.done { background:rgba(0,229,195,.05); color:var(--teal); }
+.snum { width:20px;height:20px; border-radius:50%; background:rgba(255,255,255,.08);
+        display:flex;align-items:center;justify-content:center; font-size:10px; flex-shrink:0; }
+.step.on .snum   { background:var(--accent); color:#fff; }
+.step.done .snum { background:var(--teal);   color:#0A0A0F; }
+
+/* ── cards ── */
+.card { background:var(--card); border:1px solid var(--border); border-radius:14px;
+        padding:20px 22px; margin-bottom:14px; }
+.ctitle { font-size:13.5px; font-weight:600; margin-bottom:14px;
+          display:flex; align-items:center; gap:8px; }
+.cicon { width:26px;height:26px; border-radius:6px; background:rgba(123,95,255,.15);
+         display:flex;align-items:center;justify-content:center; font-size:13px; }
+
+/* ── form ── */
+.fg { margin-bottom:14px; }
+label.fl { font-size:11.5px; font-weight:500; color:var(--muted); display:block;
+           margin-bottom:5px; font-family:'Space Mono',monospace; letter-spacing:.4px; }
+input.fi, select.fi, textarea.fi {
+  width:100%; background:rgba(255,255,255,.04); border:1px solid var(--border);
+  border-radius:8px; padding:10px 12px; font-size:13px; color:var(--text);
+  font-family:'DM Sans',sans-serif; outline:none; transition:.15s; }
+input.fi:focus, select.fi:focus, textarea.fi:focus {
+  border-color:rgba(123,95,255,.5); background:rgba(123,95,255,.04); }
+textarea.fi { min-height:80px; resize:vertical; }
+select.fi option { background:#1A1A26; }
+.g2 { display:grid; grid-template-columns:1fr 1fr; gap:14px; }
+
+/* ── upload area ── */
+.upload { border:2px dashed rgba(123,95,255,.3); border-radius:10px; padding:28px;
+          text-align:center; cursor:pointer; transition:.2s; background:rgba(123,95,255,.03); }
+.upload:hover { border-color:var(--accent); background:rgba(123,95,255,.07); }
+.upload i { font-size:30px; display:block; margin-bottom:8px; }
+.ul-t { font-size:14px; font-weight:500; margin-bottom:3px; }
+.ul-s { font-size:12px; color:var(--muted); }
+.url-row { display:flex; gap:8px; margin-top:11px; }
+.url-row .fi { flex:1; }
+#gdl { background:rgba(123,95,255,.08); border:1px solid rgba(123,95,255,.2);
+        border-radius:8px; padding:9px 12px; font-family:'Space Mono',monospace;
+        font-size:11px; color:var(--accent); margin-top:8px; word-break:break-all; display:none; }
+
+/* ── buttons ── */
+.btn { display:inline-flex; align-items:center; gap:7px; padding:10px 18px;
+       border-radius:8px; font-size:13px; font-weight:500; cursor:pointer;
+       transition:.15s; border:none; font-family:'DM Sans',sans-serif; }
+.btn-p { background:var(--accent); color:#fff; }
+.btn-p:hover { background:#6B4FEF; transform:translateY(-1px); }
+.btn-p:active { transform:translateY(0); }
+.btn-s { background:rgba(255,255,255,.06); color:var(--text); border:1px solid var(--border); }
+.btn-s:hover { background:rgba(255,255,255,.1); }
+.btn-g { background:rgba(0,229,195,.12); color:var(--teal); border:1px solid rgba(0,229,195,.25); }
+.btn-full { width:100%; justify-content:center; padding:13px; font-size:14px; }
+.act { display:flex; gap:9px; margin-top:18px; }
+
+/* ── feedback ── */
+.prog { margin-top:14px; display:none; }
+.prog.on { display:block; }
+.prog-lbl { font-size:12px; color:var(--muted); font-family:'Space Mono',monospace; margin-bottom:6px; }
+.prog-bar { background:rgba(255,255,255,.06); border-radius:20px; height:5px; overflow:hidden; }
+.prog-fill { height:100%; background:linear-gradient(90deg,var(--accent),var(--teal));
+             border-radius:20px; transition:width .4s ease; width:0%; }
+.res { background:rgba(0,229,195,.06); border:1px solid rgba(0,229,195,.2);
+       border-radius:10px; padding:13px; margin-top:11px; font-family:'Space Mono',monospace;
+       font-size:11.5px; color:var(--teal); display:none; white-space:pre-wrap; line-height:1.7; }
+.res.on { display:block; }
+.err { background:rgba(255,92,122,.06); border:1px solid rgba(255,92,122,.2);
+       border-radius:10px; padding:13px; margin-top:11px; font-size:13px;
+       color:var(--err); display:none; line-height:1.6; }
+.err.on { display:block; }
+.json-box { background:rgba(0,0,0,.35); border-radius:8px; padding:11px;
+  font-family:'Space Mono',monospace; font-size:11px; line-height:1.7;
+  overflow-x:auto; max-height:200px; overflow-y:auto; margin-top:9px;
+  border:1px solid rgba(255,255,255,.06); display:none; }
+.json-box.on { display:block; }
+.jk { color:#AFA9EC; } .js { color:#9FE1CB; } .jn { color:#FAC775; }
+
+/* ── divider ── */
+.div { height:1px; background:var(--border); margin:14px 0; }
+
+/* ── info rows ── */
+.ir { display:flex; justify-content:space-between; font-size:13px; margin-bottom:8px; }
+.ik { color:var(--muted); } 
+.iv { font-weight:500; font-family:'Space Mono',monospace; font-size:11.5px; }
+
+/* ── tags ── */
+.tag { display:inline-flex;align-items:center; padding:3px 10px; border-radius:20px;
+       font-size:10.5px; font-weight:500; font-family:'Space Mono',monospace; }
+.tp { background:rgba(123,95,255,.15); color:var(--accent); }
+.tt { background:rgba(0,229,195,.12);  color:var(--teal); }
+.tw { background:rgba(255,181,71,.12); color:var(--warn); }
+
+/* ── agent preview ── */
+.preview-wrap { background:var(--surface); border:1px solid var(--border); border-radius:14px; overflow:hidden; }
+.preview-hdr { padding:13px 17px; border-bottom:1px solid var(--border);
+               display:flex; align-items:center; gap:10px; background:rgba(123,95,255,.05); }
+.av { width:36px;height:36px; border-radius:50%;
+      background:linear-gradient(135deg,var(--accent),var(--teal));
+      display:flex;align-items:center;justify-content:center;
+      font-size:13px;font-weight:700;color:#fff;flex-shrink:0; }
+.av-name   { font-size:14px; font-weight:600; }
+.av-status { font-size:11px; color:var(--teal); margin-top:1px; }
+.chat-msgs { padding:14px; min-height:180px; max-height:280px;
+             overflow-y:auto; display:flex; flex-direction:column; gap:10px; }
+.msg { max-width:78%; padding:9px 13px; border-radius:11px; font-size:13px; line-height:1.5; }
+.msg-a { align-self:flex-start; background:rgba(123,95,255,.12);
+         border:1px solid rgba(123,95,255,.2); border-radius:4px 11px 11px 11px; }
+.msg-u { align-self:flex-end; background:var(--accent); color:#fff;
+         border-radius:11px 4px 11px 11px; }
+.chat-in { display:flex; gap:7px; padding:11px 14px; border-top:1px solid var(--border); }
+.chat-in .fi { flex:1; }
+
+/* ── endpoint list ── */
+.ep { display:flex; align-items:center; gap:10px; padding:9px 0;
+      border-bottom:1px solid var(--border); font-size:12.5px; }
+.ep:last-child { border-bottom:none; }
+.method { font-family:'Space Mono',monospace; font-size:10px; font-weight:700;
+          padding:2px 8px; border-radius:4px; min-width:46px; text-align:center; }
+.GET    { background:rgba(0,229,195,.12); color:var(--teal); }
+.POST   { background:rgba(123,95,255,.15); color:var(--accent); }
+.DELETE { background:rgba(255,92,122,.12); color:var(--err); }
+.ep-path { font-family:'Space Mono',monospace; font-size:11.5px; color:var(--text); }
+.ep-desc { color:var(--muted); font-size:12px; margin-left:auto; }
+
+/* ── spinner ── */
+.spin { width:15px;height:15px; border:2px solid rgba(255,255,255,.2);
+        border-top-color:#fff; border-radius:50%; animation:spin .7s linear infinite; display:inline-block; }
+@keyframes spin { to { transform:rotate(360deg); } }
+</style>
+</head>
+<body>
+
+<!-- HEADER -->
+<div class="hdr">
+  <div class="logo">
+    <div class="logo-box">D-ID</div>
+    <div>
+      <div class="logo-name">Avatar Studio</div>
+      <div class="logo-sub">Banco bai · Proxy Local</div>
+    </div>
+  </div>
+  <div class="badge">
+    <div class="dot"></div>
+    <span id="conn-label">Verificando conexão...</span>
+  </div>
+</div>
+
+<!-- BODY -->
+<div class="body">
+
+  <!-- SIDEBAR -->
+  <div class="sidebar">
+    <div class="s-title">Criação</div>
+    <div class="nav on" onclick="go('avatar',this)">
+      <i class="ti ti-user-circle"></i> Criar Avatar v3 Pro
+      <span class="nbadge">1</span>
+    </div>
+    <div class="nav" onclick="go('agent',this)">
+      <i class="ti ti-robot"></i> Criar Agente D-ID
+      <span class="nbadge">2</span>
+    </div>
+
+    <div class="s-title">Visualização</div>
+    <div class="nav" onclick="go('preview',this)">
+      <i class="ti ti-message-chatbot"></i> Preview do Agente
+    </div>
+    <div class="nav" onclick="go('results',this)">
+      <i class="ti ti-database"></i> IDs & Resultados
+    </div>
+
+    <div class="s-title">API</div>
+    <div class="nav" onclick="go('endpoints',this)">
+      <i class="ti ti-code"></i> Endpoints do Proxy
+    </div>
+    <div class="nav" onclick="go('settings',this)">
+      <i class="ti ti-settings"></i> Configurações
+    </div>
+  </div>
+
+  <!-- MAIN -->
+  <div class="main">
+
+    <!-- ══ AVATAR ══ -->
+    <div id="p-avatar" class="panel on">
+      <div class="ph">
+        <h1>Criar Avatar Premium+ (v3 Pro)</h1>
+        <p>Fluxo obrigatório em 3 passos: <strong>Consentimento → Upload do vídeo de consent → Criar Avatar</strong>.</p>
+      </div>
+
+      <div class="steps">
+        <div class="step on"  id="s1"><div class="snum">1</div> Consentimento</div>
+        <div class="step"     id="s2"><div class="snum">2</div> Vídeo Consent</div>
+        <div class="step"     id="s3"><div class="snum">3</div> Criar Avatar</div>
+      </div>
+
+      <!-- RETOMAR SESSÃO: buscar consent aprovado -->
+      <div class="card" style="border-color:rgba(0,229,195,.3);background:rgba(0,229,195,.03);margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="cicon" style="background:rgba(0,229,195,.15);flex-shrink:0"><i class="ti ti-history" style="color:var(--teal)"></i></div>
+          <div style="flex:1;min-width:160px">
+            <div style="font-size:13.5px;font-weight:600;color:var(--teal)">Retomar Sessão</div>
+            <div style="font-size:11.5px;color:var(--muted)">Já tens um consent aprovado? Usa-o directamente e vai ao Passo 3.</div>
+          </div>
+          <button class="btn btn-s" style="border-color:var(--teal);color:var(--teal)" onclick="loadApprovedConsents(this)">
+            <i class="ti ti-search"></i> Buscar Consents Aprovados
+          </button>
+        </div>
+        <div id="consent-list-result" style="margin-top:0"></div>
+      </div>
+
+      <!-- PASSO 1: Criar consent -->
+      <div class="card" id="step1-card">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-file-check"></i></div> Passo 1 — Criar Registo de Consentimento</div>
+        <div class="g2">
+          <div class="fg">
+            <label class="fl">Nome da pessoa <span style="color:#ef4444">*</span></label>
+            <input class="fi" id="consent-person-name" placeholder="ex: Luena Filda" />
+          </div>
+          <div class="fg">
+            <label class="fl">Idioma</label>
+            <select class="fi" id="consent-lang">
+              <option value="Portuguese">Português</option>
+              <option value="English">English</option>
+              <option value="Spanish">Español</option>
+              <option value="French">Français</option>
+            </select>
+          </div>
+        </div>
+        <div style="font-size:12px;color:#f59e0b;background:rgba(245,158,11,.08);border:1px solid rgba(245,158,11,.2);border-radius:7px;padding:10px;margin-bottom:12px;line-height:1.8">
+          <strong>⚠ Lê antes de gravar o vídeo:</strong><br>
+          1. Clica em <strong>"Criar Registo"</strong> — a D-ID gera um <strong>código dinâmico</strong> que a pessoa DEVE dizer no vídeo<br>
+          2. O registo <strong>expira em 30 minutos</strong> — grava e envia o vídeo logo a seguir<br>
+          3. Requisitos do vídeo: <strong>mín. 5 minutos</strong>, resolução <strong>1920×1080</strong>, terminar com <strong>30 seg de silêncio</strong>
+        </div>
+        <button class="btn btn-p" onclick="createConsent()"><i class="ti ti-check"></i> Criar Registo de Consent</button>
+        <div class="res" id="consent-res" style="margin-top:10px;"></div>
+        <div class="err" id="consent-err" style="margin-top:10px;"></div>
+        <!-- Resposta completa do consent + challenge -->
+        <div id="consent-challenge-box" style="display:none;margin-top:12px">
+          <div style="padding:12px;border:1px solid rgba(123,95,255,.3);border-radius:8px;background:rgba(123,95,255,.07);margin-bottom:8px">
+            <div style="font-size:11px;color:var(--muted);margin-bottom:6px">📋 Texto/challenge que a pessoa deve dizer no vídeo:</div>
+            <div id="consent-challenge-text" style="font-size:14px;font-weight:600;color:var(--text);line-height:1.7;white-space:pre-wrap"></div>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-bottom:4px">Resposta completa da D-ID (todos os campos):</div>
+          <div class="json-box on" id="consent-full-json" style="font-size:11px"></div>
+        </div>
+      </div>
+
+      <!-- PASSO 2: Upload vídeo consent -->
+      <div class="card" id="step2-card" style="opacity:.5;pointer-events:none">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-video"></i></div> Passo 2 — Upload do Vídeo de Consentimento</div>
+        <div class="fg">
+          <label class="fl">Consent ID</label>
+          <input class="fi" id="consent-id" placeholder="con_xxxxxxxx" readonly />
+        </div>
+        <div class="fg">
+          <label class="fl">Nome da pessoa <span style="color:var(--muted);font-size:11px">(igual ao Passo 1 — deve ser pronunciado no vídeo)</span></label>
+          <input class="fi" id="consent-upload-name" placeholder="ex: Luena Filda" />
+        </div>
+        <div class="fg">
+          <label class="fl">URL do vídeo de consentimento <span style="color:var(--muted);font-size:11px">(mín. 5 min · 1920×1080 · 30 seg silêncio no fim)</span></label>
+          <div class="url-row">
+            <input class="fi" id="consent-url" placeholder="https://..." oninput="updCV()" />
+            <button class="btn btn-s" onclick="testUrl('consent-url','cvl')"><i class="ti ti-wifi"></i> Testar URL</button>
+          </div>
+          <div id="cvl"></div>
+        </div>
+        <button class="btn btn-p" onclick="uploadConsent()"><i class="ti ti-upload"></i> Enviar Vídeo de Consent</button>
+        <div class="res" id="cup-res" style="margin-top:10px;"></div>
+        <div class="err" id="cup-err" style="margin-top:10px;"></div>
+      </div>
+
+      <!-- Verificar status consent — sempre visível após ter um Consent ID -->
+      <div class="card" style="margin-top:0;border-top:none;border-radius:0 0 10px 10px;padding-top:10px">
+        <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap">
+          <span style="font-size:12px;color:var(--muted);flex-shrink:0">Status do consent:</span>
+          <span id="consent-status-badge" class="tag tw" style="min-width:90px;text-align:center">—</span>
+          <div id="consent-status-msg" style="font-size:11px;color:var(--muted);flex:1;min-width:140px"></div>
+          <button class="btn btn-s" id="btn-check-consent" onclick="checkConsentStatus()" style="flex-shrink:0">
+            <i class="ti ti-refresh"></i> Verificar status
+          </button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-top:8px;line-height:1.6">
+          ⏱ A validação D-ID demora tipicamente <strong>5–20 minutos</strong>. Verifica a cada poucos minutos.<br>
+          Possíveis estados: <span style="color:#f59e0b">validating</span> → <span style="color:var(--teal)">done</span> (aprovado) ou <span style="color:#ef4444">rejected</span> (vídeo não cumpre requisitos).
+        </div>
+      </div>
+
+      <!-- PASSO 3: Criar avatar -->
+      <div class="card" id="step3-card" style="opacity:.5;pointer-events:none">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-sparkles"></i></div> Passo 3 — Criar Avatar</div>
+        <div class="fg">
+          <label class="fl">URL do vídeo principal <span style="color:var(--warn);font-weight:600">★ mín. 5 min</span> <span style="color:var(--muted)">· 1920×1080 · H.264 · 30 seg silêncio no fim</span></label>
+          <div class="url-row">
+            <input class="fi" id="vurl" value="https://videos.viddynest.com/uploads/eM7sRRuiHB/Luena_Filda.mp4" oninput="updGD()" />
+            <button class="btn btn-s" onclick="testUrl('vurl','gdl')"><i class="ti ti-wifi"></i> Testar URL</button>
+          </div>
+          <div id="gdl"></div>
+          <div style="margin-top:6px;padding:8px 12px;background:rgba(255,181,71,.06);border:1px solid rgba(255,181,71,.3);border-radius:8px;font-size:11.5px;color:var(--warn);line-height:1.6">
+            ⚠ <strong>Avatar Premium+ (v3 Pro) exige vídeo de treino com mínimo 5 minutos</strong> — vídeos mais curtos são rejeitados automaticamente.<br>
+            <span style="color:var(--muted)">O v3 instant aceita vídeo curto, mas o v3 Pro requer mais dados para treinar o modelo. 5 min ≈ 300–600 MB a 1080p H.264.</span>
+          </div>
+        </div>
+        <div class="g2">
+          <div class="fg">
+            <label class="fl">Nome do Avatar</label>
+            <input class="fi" id="av-name" value="Priscila Banco bai" />
+          </div>
+          <div class="fg">
+            <label class="fl">Género</label>
+            <select class="fi" id="av-gender">
+              <option value="female">Feminino</option>
+              <option value="male">Masculino</option>
+            </select>
+          </div>
+        </div>
+        <div class="fg" style="margin-top:10px">
+          <label class="fl">Webhook URL <span style="color:var(--muted);font-size:11px">(opcional — recebe o erro real da D-ID · precisa de URL pública)</span></label>
+          <div class="url-row">
+            <input class="fi" id="av-webhook" placeholder="https://SEU-DOMINIO/webhook  ou  https://SEU-ID.ngrok.io/webhook" />
+            <button class="btn btn-s" onclick="fillWebhook()"><i class="ti ti-refresh"></i> Auto</button>
+          </div>
+          <div style="font-size:11px;color:var(--muted);margin-top:4px">
+            💡 Para testar localmente: corre <code>npx ngrok http 3000</code> → copia o URL HTTPS → clica Auto
+          </div>
+        </div>
+        <button class="btn btn-p btn-full" onclick="createAvatar()"><i class="ti ti-sparkles"></i> Criar Avatar Premium+</button>
+      </div>
+
+      <div class="prog" id="av-prog">
+        <div class="prog-lbl" id="av-lbl">Processando...</div>
+        <div class="prog-bar"><div class="prog-fill" id="av-bar"></div></div>
+      </div>
+      <div class="res"  id="av-res"></div>
+      <div class="err"  id="av-err"></div>
+      <div class="json-box" id="av-json"></div>
+
+      <!-- Painel de webhooks recebidos -->
+      <div class="card" style="margin-top:14px">
+        <div style="display:flex;align-items:center;gap:8px;margin-bottom:10px">
+          <div class="ctitle" style="margin:0"><div class="cicon"><i class="ti ti-bell"></i></div> Callbacks D-ID recebidos</div>
+          <button class="btn btn-s" style="margin-left:auto" onclick="loadWebhooks()"><i class="ti ti-refresh"></i> Atualizar</button>
+        </div>
+        <div style="font-size:11px;color:var(--muted);margin-bottom:8px">
+          Quando a D-ID termina de processar (sucesso ou erro), envia aqui o payload completo com a causa real.
+        </div>
+        <div class="json-box" id="webhook-log" style="font-size:11px;max-height:300px;overflow-y:auto">Nenhum callback recebido ainda.</div>
+      </div>
+
+      <!-- Verificar status / obter presenter_id -->
+      <div class="card" style="margin-top:14px">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-search"></i></div> Verificar Status do Avatar</div>
+        <p style="color:var(--muted);font-size:12px;margin:0 0 10px">
+          Cole o <strong>Training ID</strong> (ex: <code>trn_...</code>) devolvido na criação para verificar quando o processamento termina e obter o <strong>Presenter ID</strong>.
+        </p>
+        <div class="url-row">
+          <input class="fi" id="av-pid" placeholder="trn_yaYWlq0qpgjV-CoS-GBJu" />
+          <button class="btn btn-s" onclick="verifyPresenter()"><i class="ti ti-refresh"></i> Verificar</button>
+        </div>
+        <div style="margin-top:10px;display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-s" onclick="loadPresenters()"><i class="ti ti-list"></i> Listar Presenters disponíveis</button>
+        </div>
+        <div class="json-box" id="pres-list" style="margin-top:10px"></div>
+      </div>
+    </div>
+
+    <!-- ══ AGENT ══ -->
+    <div id="p-agent" class="panel">
+      <div class="ph">
+        <h1>Criar Agente D-ID</h1>
+        <p>Configure e publique um agente conversacional ligado ao avatar criado.</p>
+      </div>
+
+      <!-- Buscar avatares da conta -->
+      <div class="card" style="border-color:rgba(0,229,195,.25);background:rgba(0,229,195,.03);margin-bottom:14px">
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap">
+          <div class="cicon" style="background:rgba(0,229,195,.15);flex-shrink:0"><i class="ti ti-user-circle" style="color:var(--teal)"></i></div>
+          <div style="flex:1;min-width:140px">
+            <div style="font-size:13.5px;font-weight:600;color:var(--teal)">Avatares da conta</div>
+            <div style="font-size:11.5px;color:var(--muted)">Busca o presenter_id do avatar criado no Studio.</div>
+          </div>
+          <button class="btn btn-s" style="border-color:var(--teal);color:var(--teal)" onclick="loadAvatarList(this)">
+            <i class="ti ti-search"></i> Buscar Avatares
+          </button>
+        </div>
+        <div id="avatar-picker-list" style="margin-top:0"></div>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-id-badge"></i></div> Identidade</div>
+        <div class="fg">
+          <label class="fl">Nome do Agente</label>
+          <input class="fi" id="ag-name" value="Assistente Banco bai" />
+        </div>
+        <div class="fg">
+          <label class="fl">Presenter ID <span style="color:var(--teal)">(preenchido automaticamente ao seleccionar o avatar acima)</span></label>
+          <input class="fi" id="ag-avid" placeholder="v2_private_auth0_…" />
+        </div>
+        <!-- client_key guardado aqui após criar agente -->
+        <input type="hidden" id="ag-client-key" />
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-brain"></i></div> Personalidade</div>
+        <div class="fg">
+          <label class="fl">Prompt do Sistema</label>
+          <textarea class="fi" id="ag-prompt" style="min-height:110px;">Você é um assistente virtual do Banco bai, prestativo e profissional. Responda sempre em português, seja cordial e objetivo. Ajude os clientes com informações sobre produtos e serviços do banco.</textarea>
+        </div>
+        <div class="g2">
+          <div class="fg">
+            <label class="fl">Provedor LLM</label>
+            <select class="fi" id="ag-llm-provider" onchange="updateLlmModels()">
+              <option value="openai">OpenAI</option>
+              <option value="google">Google</option>
+              <option value="d-id">D-ID (built-in)</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Modelo</label>
+            <select class="fi" id="ag-llm">
+              <option value="gpt-4o-global">gpt-4o-global (recomendado)</option>
+              <option value="gpt-4o-mini">gpt-4o-mini</option>
+              <option value="gpt-4.1">gpt-4.1</option>
+              <option value="gpt-4.1-mini">gpt-4.1-mini</option>
+              <option value="gpt-4.1-nano">gpt-4.1-nano</option>
+              <option value="gpt-5-mini">gpt-5-mini</option>
+              <option value="gpt-5-nano">gpt-5-nano</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Idioma</label>
+            <select class="fi" id="ag-lang">
+              <option value="pt-BR">Português (Brasil)</option>
+              <option value="pt-PT">Português (Portugal)</option>
+              <option value="en-US">English (US)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-microphone"></i></div> Voz</div>
+        <div class="g2">
+          <div class="fg">
+            <label class="fl">Provedor</label>
+            <select class="fi" id="ag-vprov">
+              <option value="microsoft">Microsoft TTS</option>
+              <option value="elevenlabs">ElevenLabs</option>
+              <option value="amazon">Amazon Polly</option>
+            </select>
+          </div>
+          <div class="fg">
+            <label class="fl">Voice ID</label>
+            <input class="fi" id="ag-vid" value="pt-BR-FranciscaNeural" />
+          </div>
+        </div>
+      </div>
+
+      <button class="btn btn-p btn-full" onclick="createAgent()">
+        <i class="ti ti-robot"></i> Criar Agente D-ID
+      </button>
+
+      <div class="prog" id="ag-prog">
+        <div class="prog-lbl" id="ag-lbl">Criando agente...</div>
+        <div class="prog-bar"><div class="prog-fill" id="ag-bar"></div></div>
+      </div>
+      <div class="res"  id="ag-res"></div>
+      <div class="err"  id="ag-err"></div>
+      <div class="json-box" id="ag-json"></div>
+    </div>
+
+    <!-- ══ PREVIEW ══ -->
+    <div id="p-preview" class="panel">
+      <div class="ph">
+        <h1>Preview do Agente</h1>
+        <p>Interface completa com idle behavior, lipsync H264 e controlo de gesto de mãos.</p>
+      </div>
+
+      <!-- Credenciais -->
+      <div class="card">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-key"></i></div> Credenciais</div>
+        <div class="g2">
+          <div class="fg">
+            <label class="fl">Agent ID</label>
+            <input class="fi" id="emb-id" placeholder="v2_agt_…" />
+          </div>
+          <div class="fg">
+            <label class="fl">Client Key</label>
+            <input class="fi" id="emb-client-key" placeholder="ck_…" />
+          </div>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px">
+          <button class="btn btn-p" onclick="openAgentPage()">
+            <i class="ti ti-external-link"></i> Abrir em nova aba (recomendado)
+          </button>
+          <button class="btn btn-s" onclick="loadAgentIframe()">
+            <i class="ti ti-device-desktop"></i> Embutir aqui
+          </button>
+          <button class="btn btn-s" onclick="stopAgent()">
+            <i class="ti ti-player-stop"></i> Fechar
+          </button>
+        </div>
+        <div id="agent-launch-status" style="margin-top:8px;font-size:12px;color:var(--muted)"></div>
+      </div>
+
+      <!-- iframe do agente -->
+      <div id="agent-iframe-wrap" style="display:none;margin-top:14px;border-radius:16px;overflow:hidden;border:1px solid var(--border);height:680px">
+        <iframe id="agent-iframe" src="" style="width:100%;height:100%;border:none"></iframe>
+      </div>
+
+      <!-- Info sobre lipsync e gestos -->
+      <div class="card" style="margin-top:14px;border-color:rgba(255,181,71,.25);background:rgba(255,181,71,.03)">
+        <div class="ctitle"><div class="cicon" style="background:rgba(255,181,71,.15)"><i class="ti ti-info-circle" style="color:var(--warn)"></i></div> Lipsync & Gestos — o que foi configurado</div>
+        <div style="font-size:12px;line-height:1.8;color:var(--muted)">
+          <strong style="color:var(--text)">✅ Codec H264</strong> — melhor qualidade de lipsync disponível (VP8 degrada a sincronia)<br>
+          <strong style="color:var(--text)">✅ Stream Warmup</strong> — pré-aquece o WebRTC para resposta mais rápida<br>
+          <strong style="color:var(--text)">✅ Modo estático toggle</strong> — activa no player para substituir o vídeo idle por imagem fixa<br>
+          <strong style="color:var(--warn)">⚠ Gesto de mãos</strong> — vem do vídeo idle treinado nos 30s de silêncio. Fix permanente: re-gravar com mãos quietas durante esses 30s. Fix imediato: ligar "Modo estático" no player.
+        </div>
+      </div>
+
+      <!-- Embed code -->
+      <div class="card" style="margin-top:14px">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-code"></i></div> Código Embed para produção</div>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px">Snippet para incorporar em qualquer página HTML.</p>
+        <button class="btn btn-s" onclick="genEmbed()"><i class="ti ti-copy"></i> Gerar código</button>
+        <div class="json-box" id="emb-out" style="margin-top:10px;white-space:pre-wrap;font-size:11px"></div>
+      </div>
+
+      <span id="pv-name" style="display:none">Assistente Banco bai</span>
+    </div>
+
+    <!-- ══ RESULTS ══ -->
+    <div id="p-results" class="panel">
+      <div class="ph">
+        <h1>IDs & Resultados</h1>
+        <p>Todos os identificadores gerados durante a sessão.</p>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-fingerprint"></i></div> IDs Gerados</div>
+        <div class="ir"><span class="ik">Avatar ID</span><span class="iv" id="r-avid">— aguardando —</span></div>
+        <div class="div"></div>
+        <div class="ir"><span class="ik">Agent ID</span><span class="iv" id="r-agid">— aguardando —</span></div>
+        <div class="div"></div>
+        <div class="ir"><span class="ik">Status Avatar</span><span class="iv" id="r-avst"><span class="tag tw">Pendente</span></span></div>
+        <div class="ir"><span class="ik">Status Agente</span><span class="iv" id="r-agst"><span class="tag tw">Pendente</span></span></div>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-link"></i></div> Links Úteis</div>
+        <div class="ir">
+          <span class="ik">Dashboard D-ID</span>
+          <a href="https://studio.d-id.com" target="_blank" style="color:var(--accent);font-size:12px;font-family:'Space Mono',monospace;">studio.d-id.com <i class="ti ti-external-link" style="font-size:10px"></i></a>
+        </div>
+        <div class="ir">
+          <span class="ik">Documentação</span>
+          <a href="https://docs.d-id.com" target="_blank" style="color:var(--accent);font-size:12px;font-family:'Space Mono',monospace;">docs.d-id.com <i class="ti ti-external-link" style="font-size:10px"></i></a>
+        </div>
+        <div class="ir">
+          <span class="ik">Proxy local</span>
+          <span class="iv">http://localhost:3000</span>
+        </div>
+      </div>
+
+      <button class="btn btn-s btn-full" onclick="checkAvatars()">
+        <i class="ti ti-refresh"></i> Atualizar lista de avatares
+      </button>
+      <div class="res" id="st-res" style="margin-top:11px;"></div>
+    </div>
+
+    <!-- ══ ENDPOINTS ══ -->
+    <div id="p-endpoints" class="panel">
+      <div class="ph">
+        <h1>Endpoints do Proxy</h1>
+        <p>Todas as rotas disponíveis no servidor proxy local rodando em <code style="font-family:'Space Mono',monospace;color:var(--teal);">http://localhost:3000</code>.</p>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-api"></i></div> Rotas de Atalho</div>
+        <div class="ep"><span class="method GET">GET</span><span class="ep-path">/status</span><span class="ep-desc">Créditos da conta</span></div>
+        <div class="ep"><span class="method GET">GET</span><span class="ep-path">/avatars</span><span class="ep-desc">Listar avatares</span></div>
+        <div class="ep"><span class="method POST">POST</span><span class="ep-path">/create-avatar</span><span class="ep-desc">Criar avatar v3 Pro</span></div>
+        <div class="ep"><span class="method GET">GET</span><span class="ep-path">/avatar/:id</span><span class="ep-desc">Status do avatar</span></div>
+        <div class="ep"><span class="method GET">GET</span><span class="ep-path">/agents</span><span class="ep-desc">Listar agentes</span></div>
+        <div class="ep"><span class="method POST">POST</span><span class="ep-path">/create-agent</span><span class="ep-desc">Criar agente D-ID</span></div>
+        <div class="ep"><span class="method GET">GET</span><span class="ep-path">/agent/:id</span><span class="ep-desc">Detalhes do agente</span></div>
+        <div class="ep"><span class="method POST">POST</span><span class="ep-path">/agent/:id/chat</span><span class="ep-desc">Chat com agente</span></div>
+        <div class="ep"><span class="method DELETE">DELETE</span><span class="ep-path">/agent/:id</span><span class="ep-desc">Remover agente</span></div>
+        <div class="ep"><span class="method GET">GET</span><span class="ep-path">/api/*</span><span class="ep-desc">Proxy universal D-ID</span></div>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-terminal"></i></div> Exemplo cURL</div>
+        <div class="json-box on" style="white-space:pre-wrap;"># Criar avatar
+curl -X POST http://localhost:3000/create-avatar \
+  -H "Content-Type: application/json" \
+  -d '{
+    "source_url": "https://drive.google.com/uc?id=1nQpoK98ywKcseZ0A8f-_69HzjA6InuKd&export=download",
+    "name": "Priscila Banco bai"
+  }'
+
+# Criar agente
+curl -X POST http://localhost:3000/create-agent \
+  -H "Content-Type: application/json" \
+  -d '{
+    "avatar_id": "SEU_AVATAR_ID",
+    "name": "Assistente Banco bai",
+    "system_prompt": "Você é um assistente do Banco bai..."
+  }'
+
+# Chat com o agente
+curl -X POST http://localhost:3000/agent/SEU_AGENT_ID/chat \
+  -H "Content-Type: application/json" \
+  -d '{"message": "Olá, quero abrir uma conta"}'</div>
+      </div>
+    </div>
+
+    <!-- ══ SETTINGS ══ -->
+    <div id="p-settings" class="panel">
+      <div class="ph">
+        <h1>Configurações</h1>
+        <p>Credenciais e opções do servidor proxy.</p>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-key"></i></div> Credenciais D-ID</div>
+        <div class="fg">
+          <label class="fl">API Key (carregada do .env)</label>
+          <input class="fi" id="cfg-key" type="password"
+            value="cHJlc2NpbGEuYmFwdGlzdGFAYmFuY29iYWkuYW8:Y3NfkRbHT41H9-bUC0-63" />
+        </div>
+        <div class="fg">
+          <label class="fl">Base URL (proxy local)</label>
+          <input class="fi" value="http://localhost:3000" readonly style="opacity:.55;" />
+        </div>
+        <button class="btn btn-g" onclick="testConn()"><i class="ti ti-plug"></i> Testar conexão</button>
+        <div class="res" id="cfg-res" style="margin-top:11px;"></div>
+        <div class="err" id="cfg-err" style="margin-top:11px;"></div>
+      </div>
+
+      <div class="card">
+        <div class="ctitle"><div class="cicon"><i class="ti ti-info-circle"></i></div> Ambiente</div>
+        <div class="ir"><span class="ik">Avatar Model</span><span class="iv"><span class="tag tp">Presenter/v3</span></span></div>
+        <div class="ir"><span class="ik">Voz Padrão</span><span class="iv">pt-BR-FranciscaNeural</span></div>
+        <div class="ir"><span class="ik">LLM Padrão</span><span class="iv">gpt-4o</span></div>
+        <div class="ir"><span class="ik">Servidor</span><span class="iv">Node.js v22 · Express 5</span></div>
+      </div>
+    </div>
+
+  </div><!-- /main -->
+</div><!-- /body -->
+
+<script>
+const BASE = '';          // proxy local, mesma origem
+let gAvatarId = null, gAgentId = null, gClientKey = null;
+
+// ── Navigation ──────────────────────────────────────────────────────────────
+function go(id, el) {
+  document.querySelectorAll('.panel').forEach(p => p.classList.remove('on'));
+  document.querySelectorAll('.nav').forEach(n => n.classList.remove('on'));
+  document.getElementById('p-' + id).classList.add('on');
+  el.classList.add('on');
+}
+
+// ── Teste de acessibilidade de URL ───────────────────────────────────────────
+async function testUrl(inputId, resultId) {
+  const url = document.getElementById(inputId).value.trim();
+  const el  = document.getElementById(resultId);
+  if (!url) { el.style.display='block'; el.textContent='⚠ Cola uma URL primeiro.'; return; }
+  el.style.display='block';
+  el.style.color='var(--muted)';
+  el.style.fontFamily="'Space Mono',monospace";
+  el.style.fontSize='11px';
+  el.textContent='A testar acessibilidade da URL...';
+  try {
+    const { data } = await api('POST', '/test-url', { url });
+    const lines = [];
+    if (data.warning) {
+      el.style.color='#f59e0b';
+      lines.push(data.warning + (data.error ? ` — ${data.error}` : ''));
+    } else if (data.is_video && data.ok) {
+      el.style.color='var(--teal)';
+      lines.push(`✅ URL acessível · ${data.content_type} · ${data.ms}ms`);
+    } else if (data.ok) {
+      el.style.color='#f59e0b';
+      lines.push(`⚠ Acessível mas content-type "${data.content_type}" não é video.`);
+    } else {
+      el.style.color='#ef4444';
+      lines.push(`❌ Inacessível${data.status ? ` (HTTP ${data.status})` : ''}: ${data.error || data.warning || 'erro desconhecido'}`);
+    }
+    if (data.file_size_mb) lines.push(`📦 Tamanho: ${data.file_size_mb} MB`);
+    if (data.size_warning) { el.style.color='#f59e0b'; lines.push(data.size_warning); }
+    el.textContent = lines.join('\n');
+  } catch(e) {
+    el.style.color='#ef4444';
+    el.textContent=`❌ Erro ao testar: ${e.message}`;
+  }
+}
+
+// ── Conversor universal de URLs para download direto ─────────────────────────
+function toDirectUrl(url) {
+  if (!url) return url;
+
+  // Google Drive: /file/d/{id}/ → uc?id={id}&export=download
+  const gdm = url.match(/\/d\/([a-zA-Z0-9_-]+)/);
+  if (gdm) return `https://drive.google.com/uc?id=${gdm[1]}&export=download`;
+
+  // Dropbox: ?dl=0 → ?dl=1 | www.dropbox.com → dl.dropboxusercontent.com
+  if (url.includes('dropbox.com')) {
+    return url
+      .replace('www.dropbox.com', 'dl.dropboxusercontent.com')
+      .replace('?dl=0', '')
+      .replace('&dl=0', '')
+      .replace(/[?&]dl=1/, '');   // dl.dropboxusercontent.com não usa o parâmetro
+  }
+
+  // OneDrive: /embed → /download | resid=... → adiciona download=1
+  if (url.includes('onedrive.live.com') || url.includes('1drv.ms')) {
+    return url.replace('embed', 'download').replace('redir', 'download');
+  }
+
+  // Já é URL direto (S3, Cloudinary, Backblaze, GitHub, etc.)
+  return url;
+}
+
+function urlHint(url) {
+  const direct = toDirectUrl(url);
+  if (direct !== url) return `↳ Será enviado como: ${direct}`;
+  return null;
+}
+
+function updGD() {
+  const url = document.getElementById('vurl').value.trim();
+  const el  = document.getElementById('gdl');
+  const hint = urlHint(url);
+  if (hint) {
+    el.style.display='block'; el.style.color='var(--teal)';
+    el.style.fontSize='11px'; el.style.fontFamily="'Space Mono',monospace";
+    el.textContent = hint;
+  } else { el.style.display='none'; }
+}
+function updCV() {
+  const url = document.getElementById('consent-url').value.trim();
+  const el  = document.getElementById('cvl');
+  const hint = urlHint(url);
+  if (hint) {
+    el.style.display='block'; el.style.color='var(--teal)';
+    el.style.fontSize='11px'; el.style.fontFamily="'Space Mono',monospace";
+    el.textContent = hint;
+  } else { el.style.display='none'; }
+}
+
+// ── Passo 1: Criar consent ────────────────────────────────────────────────────
+async function createConsent() {
+  ['consent-res','consent-err'].forEach(hide);
+  const language   = document.getElementById('consent-lang').value;
+  const personName = document.getElementById('consent-person-name').value.trim();
+  if (!personName) { showHtml('consent-err', '⚠ Insere o nome da pessoa antes de criar o consent.'); return; }
+
+  const btn = event?.target?.closest('button');
+  if (btn) { btn.disabled = true; btn.textContent = 'A criar...'; }
+
+  try {
+    const { ok, status, data } = await api('POST', '/create-consent', { language });
+    if (ok && data.id) {
+      // Sincroniza o nome para o Passo 2
+      document.getElementById('consent-upload-name').value = personName;
+      document.getElementById('consent-id').value = data.id;
+
+      // Mostra challenge + JSON completo
+      const challengeBox  = document.getElementById('consent-challenge-box');
+      const challengeText = document.getElementById('consent-challenge-text');
+      const fullJson      = document.getElementById('consent-full-json');
+      challengeBox.style.display = 'block';
+      fullJson.textContent = JSON.stringify(data, null, 2);
+
+      const rawText = data.text || data.phrases || data.texts || data.challenge
+                   || data.consent_text || data.script || data.passcode || data.code;
+      if (rawText) {
+        // Substitui [user name] pelo nome real da pessoa
+        const personName = document.getElementById('consent-person-name').value.trim();
+        const finalText  = String(Array.isArray(rawText) ? rawText.join('\n\n') : rawText)
+                            .replace('[user name]', personName || '[NOME DA PESSOA]');
+        challengeText.textContent = finalText;
+      } else {
+        challengeText.textContent = '(Sem texto — consulta o JSON abaixo)';
+      }
+
+      show('consent-res',
+        `✅ Consent criado! ID: ${data.id}\n` +
+        `⏰ Expira em 30 minutos — grava e envia o vídeo já!\n\n` +
+        `📋 Lê o texto do challenge abaixo — a pessoa deve dizer isso no vídeo.`
+      );
+      document.getElementById('s1').classList.add('done');
+      document.getElementById('s2').classList.add('on');
+      document.getElementById('step2-card').style.cssText = '';
+    } else {
+      showHtml('consent-err', `❌ Erro ${status}: ${data.description || data.message || JSON.stringify(data)}`);
+    }
+  } catch(e) {
+    showHtml('consent-err', `❌ Erro: ${e.message}`);
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ti ti-check"></i> Criar Registo de Consent'; }
+  }
+}
+
+// ── Consent status polling ────────────────────────────────────────────────────
+let _consentPollTimer = null;
+
+const CONSENT_DONE_STATUSES = ['done', 'approved', 'completed', 'valid', 'ready'];
+
+function consentIsDone(status) {
+  return CONSENT_DONE_STATUSES.includes((status || '').toLowerCase());
+}
+
+function setConsentBadge(status) {
+  const badge = document.getElementById('consent-status-badge');
+  const msg   = document.getElementById('consent-status-msg');
+  if (!badge) return;
+  const s = (status || '').toLowerCase();
+  if (consentIsDone(s)) {
+    badge.className = 'tag tp'; badge.textContent = '✅ ' + status;
+    msg.textContent = 'Consent aprovado — podes criar o avatar.';
+  } else if (s === 'validating' || s === 'processing' || s === 'pending') {
+    badge.className = 'tag tw'; badge.textContent = '⏳ ' + status;
+    msg.textContent = 'A D-ID está a validar o vídeo de consentimento. A verificar automaticamente...';
+  } else if (s === 'rejected' || s === 'failed' || s === 'error') {
+    badge.className = 'tag'; badge.style.background='#ef4444'; badge.textContent = '❌ ' + status;
+    msg.textContent = 'Consent rejeitado — verifica o vídeo (rosto visível, boa iluminação, fala claramente).';
+  } else {
+    badge.className = 'tag tw'; badge.textContent = status || '?';
+    msg.textContent = '';
+  }
+}
+
+// ── Retomar sessão: carregar consent aprovado ─────────────────────────────────
+async function loadApprovedConsents(btn) {
+  const el = document.getElementById('consent-list-result');
+  el.style.marginTop = '12px';
+  el.innerHTML = '<span style="color:var(--muted);font-size:12px"><i class="ti ti-loader"></i> A procurar...</span>';
+  if (btn) btn.disabled = true;
+
+  try {
+    const { ok, data } = await api('GET', '/consents');
+    if (!ok) {
+      el.innerHTML = `<span style="color:var(--err);font-size:12px">❌ Erro ao listar consents: ${data.message || JSON.stringify(data)}</span>`;
+      return;
+    }
+
+    const list    = Array.isArray(data) ? data : (data.consents || data.items || []);
+    const approved = list.filter(c => consentIsDone(c.status));
+    const pending  = list.filter(c => !consentIsDone(c.status) && (c.status || '').toLowerCase() !== 'rejected');
+
+    if (list.length === 0) {
+      el.innerHTML = '<span style="color:var(--muted);font-size:12px">Nenhum consent encontrado. Cria um novo no Passo 1.</span>';
+      return;
+    }
+
+    if (approved.length === 0) {
+      const pendingHtml = pending.slice(0, 5).map(c => `
+        <div style="display:flex;align-items:center;gap:8px;padding:7px 10px;border:1px solid var(--border);border-radius:7px;margin-bottom:5px">
+          <code style="font-size:11px;flex:1;color:var(--text)">${c.id}</code>
+          <span class="tag tw" style="font-size:10px">${c.status || '—'}</span>
+          ${c.name ? `<span style="color:var(--muted);font-size:11px">${c.name}</span>` : ''}
+        </div>`).join('');
+      el.innerHTML = `
+        <div style="color:var(--warn);font-size:12px;margin-bottom:8px">⚠ Nenhum consent aprovado. ${pending.length} ainda em processamento:</div>
+        ${pendingHtml || ''}
+        <div style="font-size:11px;color:var(--muted)">Aguarda a aprovação da D-ID ou cria um novo consent no Passo 1.</div>`;
+      return;
+    }
+
+    const rows = approved.map(c => {
+      const date = c.created_at ? new Date(c.created_at).toLocaleDateString('pt-PT') : '';
+      const nm   = (c.name || '').replace(/'/g, "\\'");
+      return `
+        <div style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:10px 12px;background:rgba(0,229,195,.06);border:1px solid rgba(0,229,195,.3);border-radius:8px;margin-bottom:7px">
+          <div style="flex:1;min-width:160px">
+            <code style="font-size:12px;color:var(--text)">${c.id}</code>
+            ${c.name ? `<div style="font-size:11px;color:var(--muted);margin-top:2px">👤 ${c.name}</div>` : ''}
+            ${date   ? `<div style="font-size:10px;color:var(--muted)">${date}</div>`                       : ''}
+          </div>
+          <span class="tag tt" style="font-size:11px">✅ ${c.status}</span>
+          <button class="btn btn-s" style="border-color:var(--teal);color:var(--teal)" onclick="useConsent('${c.id}','${nm}')">
+            <i class="ti ti-arrow-right"></i> Usar este
+          </button>
+        </div>`;
+    }).join('');
+
+    el.innerHTML = `
+      <div style="font-size:12px;color:var(--teal);margin-bottom:8px">✅ ${approved.length} consent(s) aprovado(s) encontrado(s):</div>
+      ${rows}`;
+  } catch(e) {
+    el.innerHTML = `<span style="color:var(--err);font-size:12px">❌ Erro: ${e.message}</span>`;
+  } finally {
+    if (btn) { btn.disabled = false; }
+  }
+}
+
+function useConsent(id, name) {
+  // Preenche campos
+  document.getElementById('consent-id').value = id;
+  if (name) document.getElementById('consent-upload-name').value = name;
+
+  // Desbloqueia passo 2 e passo 3
+  document.getElementById('step2-card').style.cssText = '';
+  document.getElementById('step3-card').style.cssText = '';
+
+  // Actualiza barra de progresso
+  document.getElementById('s1').classList.remove('on'); document.getElementById('s1').classList.add('done');
+  document.getElementById('s2').classList.remove('on'); document.getElementById('s2').classList.add('done');
+  document.getElementById('s3').classList.add('on');
+
+  // Badge verde
+  setConsentBadge('done');
+  const msg = document.getElementById('consent-status-msg');
+  if (msg) msg.textContent = `Carregado: ${id}`;
+
+  // Feedback no passo 2
+  show('cup-res', `✅ Consent aprovado carregado! Passo 3 desbloqueado — podes criar o avatar.`);
+
+  // Scroll suave para o passo 3
+  document.getElementById('step3-card').scrollIntoView({ behavior: 'smooth', block: 'start' });
+}
+
+async function checkConsentStatus(silent = false) {
+  const consentId = document.getElementById('consent-id').value.trim();
+  const badge     = document.getElementById('consent-status-badge');
+  const msg       = document.getElementById('consent-status-msg');
+  const btn       = document.getElementById('btn-check-consent');
+
+  if (!consentId) {
+    if (!silent) { if (badge) { badge.className='tag'; badge.style.background='#f59e0b'; badge.textContent='Sem ID'; } }
+    return;
+  }
+
+  if (btn) { btn.disabled = true; btn.innerHTML = '<i class="ti ti-loader"></i> A verificar...'; }
+  if (badge) { badge.style = ''; badge.textContent = '...'; }
+
+  try {
+    const { ok, data } = await api('GET', `/consent/${consentId}`);
+
+    if (!ok) {
+      if (badge) { badge.style.background='#ef4444'; badge.textContent='Erro API'; }
+      if (msg)   msg.textContent = JSON.stringify(data);
+      return;
+    }
+
+    setConsentBadge(data.status);
+
+    // ── Diagnóstico detalhado ─────────────────────────────────────────────────
+    const createdAt  = data.created_at ? new Date(data.created_at) : null;
+    const modifiedAt = data.modified_at ? new Date(data.modified_at) : null;
+    const now        = new Date();
+    const ageMin     = createdAt ? Math.round((now - createdAt) / 60000) : null;
+    const stuckMin   = modifiedAt ? Math.round((now - modifiedAt) / 60000) : null;
+
+    const lines = [];
+    if (ageMin !== null) lines.push(`Criado há ${ageMin} min`);
+    if (stuckMin !== null && data.status === 'validating')
+      lines.push(`Sem alterações há ${stuckMin} min`);
+    lines.push(`Verificado às ${now.toLocaleTimeString('pt-PT')}`);
+    if (data.video_url) lines.push(`Video URL: ${data.video_url}`);
+    if (data.name)      lines.push(`Nome enviado: ${data.name}`);
+
+    // Aviso de stuck: validating sem alterações há mais de 20 min
+    if (data.status === 'validating' && stuckMin > 20) {
+      lines.push('');
+      lines.push('⚠ PRESO — sem progresso há mais de 20 min. Causas possíveis:');
+      lines.push('  1. D-ID não consegue aceder ao URL do vídeo');
+      lines.push('  2. Vídeo não tem o texto do challenge da D-ID');
+      lines.push('  3. Vídeo < 5 min, resolução < 1080p, ou sem 30 seg silêncio no fim');
+      lines.push('  → Cria um novo consent e grava um vídeo novo.');
+    }
+
+    if (msg) msg.textContent = lines.join('\n');
+
+    if (consentIsDone(data.status)) {
+      stopConsentPoll();
+      document.getElementById('s3').classList.add('on');
+      document.getElementById('step3-card').style.cssText = '';
+      show('cup-res', `✅ Consent aprovado! Passo 3 desbloqueado.`);
+    }
+    return data.status;
+  } catch(e) {
+    if (badge) { badge.style.background='#ef4444'; badge.textContent='Erro'; }
+    if (msg)   msg.textContent = e.message;
+  } finally {
+    if (btn) { btn.disabled = false; btn.innerHTML = '<i class="ti ti-refresh"></i> Verificar status'; }
+  }
+}
+
+function startConsentPoll() {
+  stopConsentPoll();
+  checkConsentStatus(true);
+  _consentPollTimer = setInterval(() => checkConsentStatus(true), 15000); // verifica a cada 15s
+}
+
+function stopConsentPoll() {
+  if (_consentPollTimer) { clearInterval(_consentPollTimer); _consentPollTimer = null; }
+}
+
+// ── Passo 2: Upload vídeo de consent ─────────────────────────────────────────
+async function uploadConsent() {
+  ['cup-res','cup-err'].forEach(hide);
+  const consentId  = document.getElementById('consent-id').value.trim();
+  const personName = document.getElementById('consent-upload-name').value.trim();
+  const url        = document.getElementById('consent-url').value.trim();
+  if (!consentId)  { showHtml('cup-err','⚠ Consent ID em falta. Completa o passo 1.'); return; }
+  if (!personName) { showHtml('cup-err','⚠ Insere o nome da pessoa (deve coincidir com o que ela diz no vídeo).'); return; }
+  if (!url)        { showHtml('cup-err','⚠ Insere a URL do vídeo de consentimento.'); return; }
+  try {
+    const { ok, status, data } = await api('POST', `/upload-consent/${consentId}`, {
+      source_url: toDirectUrl(url), name: personName
+    });
+    if (ok) {
+      show('cup-res', `✅ Vídeo de consent enviado! A aguardar aprovação D-ID...`);
+      startConsentPoll();   // polling automático a cada 15s
+    } else {
+      showHtml('cup-err', `❌ Erro ${status}: ${JSON.stringify(data.description || data.message || data)}`);
+    }
+  } catch(e) {
+    showHtml('cup-err', `❌ Erro: ${e.message}`);
+  }
+}
+
+// ── Passo 3: Criar Avatar ─────────────────────────────────────────────────────
+async function createAvatar() {
+  ['av-res','av-err','av-json'].forEach(hide);
+  const url        = document.getElementById('vurl').value.trim();
+  const name       = document.getElementById('av-name').value.trim() || 'Avatar Banco bai';
+  const gender     = document.getElementById('av-gender').value;
+  const consent_id = document.getElementById('consent-id').value.trim();
+  if (!url)        { showHtml('av-err','⚠ Insere a URL do vídeo principal.'); return; }
+  if (!consent_id) { showHtml('av-err','⚠ Completa os passos 1 e 2 primeiro (Consent ID em falta).'); return; }
+
+  setP('av', 20, 'A criar avatar...');
+  try {
+    setP('av', 50, 'Enviando para D-ID...');
+    const webhookUrl = document.getElementById('av-webhook').value.trim();
+    const { ok, status, data } = await api('POST', '/create-avatar', {
+      source_url: toDirectUrl(url), name, gender, consent_id,
+      webhook: webhookUrl || undefined,
+    });
+    setP('av', 90, 'Processando resposta...');
+    showJson('av-json', data);
+
+    if (ok && (data.id || data.presenter_id)) {
+      const trainingId = data.id;
+      const pid = data.presenter_id || data.id;
+      gAvatarId = pid;
+      setP('av', 100, '✅ Avatar criado! A processar...');
+      show('av-res',
+        `✅ Avatar em processamento!\nTraining ID: ${trainingId}\nStatus: ${data.status}\n\n` +
+        `⏳ Processamento pode demorar até 24h.\nUsa o botão "Verificar Status" abaixo para acompanhar.`
+      );
+      // Preenche o campo de verificação de status com o training ID
+      document.getElementById('av-pid').value = trainingId;
+      document.getElementById('ag-avid').value = pid;
+      document.getElementById('r-avid').textContent = pid;
+      document.getElementById('r-avst').innerHTML = '<span class="tag tw">Processando</span>';
+    } else {
+      setP('av', 100, '❌ Erro');
+      const errMsg = data.description || data.message || data.error?.description || data.error?.kind || data.kind || '';
+      const hint   = status === 422 || data.kind === 'InternalServerError'
+        ? '<br><small>Causas comuns: vídeo &lt;5 min · resolução insuficiente · codec não H.264 · face não visível · silêncio final &lt;30s</small>'
+        : '';
+      showHtml('av-err', `❌ Erro ${status}${errMsg ? ': ' + errMsg : ''}<pre style="margin-top:8px;font-size:10px;white-space:pre-wrap">${JSON.stringify(data, null, 2)}</pre>${hint}`);
+    }
+  } catch(e) {
+    setP('av', 100, '❌ Falha');
+    showHtml('av-err', `❌ Erro: ${e.message}`);
+  }
+}
+
+// ── Webhook helpers ───────────────────────────────────────────────────────────
+function fillWebhook() {
+  // Preenche com a URL pública actual + /webhook
+  // Se estiver em localhost, avisa que a D-ID não consegue chamar de fora
+  const base = window.location.origin;
+  document.getElementById('av-webhook').value = base + '/webhook';
+  if (base.includes('localhost') || base.includes('127.0.0.1')) {
+    showHtml('av-err',
+      '⚠ URL local preenchida — a D-ID <strong>não consegue chamar localhost</strong>.<br>' +
+      'Expõe com <code>npx ngrok http 3000</code>, copia o URL HTTPS do ngrok e cola aqui.'
+    );
+  }
+}
+
+async function loadWebhooks() {
+  const el = document.getElementById('webhook-log');
+  el.className = 'json-box on';
+  el.textContent = 'A carregar...';
+  try {
+    const { data } = await api('GET', '/webhooks');
+    if (!Array.isArray(data) || data.length === 0) {
+      el.textContent = 'Nenhum callback recebido ainda.\n\n' +
+        'Certifica-te que:\n' +
+        '  1. O campo Webhook URL está preenchido com URL pública (ngrok)\n' +
+        '  2. Criaste o avatar DEPOIS de preencher o webhook\n' +
+        '  3. Aguardas o processamento terminar (pode demorar minutos)';
+    } else {
+      el.textContent = JSON.stringify(data, null, 2);
+    }
+  } catch(e) {
+    el.textContent = `Erro: ${e.message}`;
+  }
+}
+
+// ── Presenter helpers ────────────────────────────────────────────────────────
+async function verifyPresenter() {
+  const pid = document.getElementById('av-pid').value.trim();
+  ['av-res','av-err','av-json'].forEach(hide);
+  if (!pid) { showHtml('av-err','⚠ Cole um Training ID ou Presenter ID primeiro.'); return; }
+  try {
+    const { ok, status, data } = await api('GET', `/avatar/${pid}`);
+    showJson('av-json', data);
+    if (data.status === 'done') {
+      const presenterId = data.presenter_id;
+      gAvatarId = presenterId;
+      show('av-res',
+        `✅ Avatar pronto!\nPresenter ID: ${presenterId}\nNome: ${data.presenter?.name || '—'}\n\n` +
+        `Presenter ID copiado para "Criar Agente".`
+      );
+      document.getElementById('ag-avid').value = presenterId;
+      document.getElementById('r-avid').textContent = presenterId;
+    } else if (data.status === 'processing' || data.status === 'created') {
+      show('av-res', `⏳ ${data.message || 'Avatar em processamento.'}\nStatus D-ID: ${data.status}\n\nAguarde e verifique novamente.`);
+    } else if (data.status === 'rejected' || data.status === 'error' || data.status === 'failed') {
+      showHtml('av-err', `❌ Avatar rejeitado pela D-ID: ${data.message || data.status}<br><small>Cria um novo avatar e tenta novamente.</small>`);
+    } else if (data.status === 'not_found') {
+      showHtml('av-err', `⚠️ Não encontrado: ${data.message}<br><small>${data.hint || ''}</small>`);
+    } else if (!ok) {
+      showHtml('av-err', `❌ Erro (${status}): ${data.message || JSON.stringify(data)}`);
+    } else {
+      showHtml('av-err', `❌ Resposta inesperada: ${JSON.stringify(data)}`);
+    }
+  } catch(e) {
+    showHtml('av-err', `❌ Erro: ${e.message}`);
+  }
+}
+
+async function loadPresenters() {
+  const el = document.getElementById('pres-list');
+  el.className = 'json-box on';
+  el.textContent = 'A carregar...';
+  try {
+    const { ok, data } = await api('GET', '/presenters');
+    if (ok) {
+      const list = Array.isArray(data) ? data : (data.presenters || data.clips || []);
+      if (list.length === 0) {
+        el.textContent = 'Nenhum presenter disponível ainda.';
+      } else {
+        el.innerHTML = list.map(p => {
+          const id = p.presenter_id || p.id || '';
+          return `<div style="margin-bottom:6px;cursor:pointer" onclick="pickPresenterForStatus('${id}')">` +
+            `<span class="tag tp" style="cursor:pointer">${id}</span> ` +
+            `<span style="color:var(--muted);font-size:11px">${p.name || ''}</span></div>`;
+        }).join('');
+      }
+    } else {
+      el.textContent = JSON.stringify(data, null, 2);
+    }
+  } catch(e) {
+    el.textContent = `Erro: ${e.message}`;
+  }
+}
+
+function pickPresenterForStatus(id) {
+  document.getElementById('av-pid').value = id;
+  verifyPresenter();
+}
+
+// ── API helper ───────────────────────────────────────────────────────────────
+async function api(method, path, body) {
+  const opts = {
+    method,
+    headers: { 'Content-Type': 'application/json', 'x-did-api-key': document.getElementById('cfg-key').value },
+  };
+  if (body) opts.body = JSON.stringify(body);
+  const r = await fetch(BASE + path, opts);
+  const d = await r.json().catch(() => ({}));
+  return { ok: r.ok, status: r.status, data: d };
+}
+
+// ── UI helpers ────────────────────────────────────────────────────────────────
+function setP(pfx, pct, lbl) {
+  document.getElementById(pfx+'-prog').classList.add('on');
+  document.getElementById(pfx+'-bar').style.width = pct + '%';
+  document.getElementById(pfx+'-lbl').textContent = lbl;
+}
+function show(id, txt, cls='res') {
+  const el = document.getElementById(id); if (!el) return;
+  el.className = cls + ' on'; el.textContent = txt;
+}
+function showHtml(id, html, cls='err') {
+  const el = document.getElementById(id); if (!el) return;
+  el.className = cls + ' on'; el.innerHTML = html;
+}
+function showJson(id, data) {
+  const el = document.getElementById(id); if (!el) return;
+  el.className = 'json-box on';
+  el.innerHTML = JSON.stringify(data, null, 2)
+    .replace(/(".*?")\s*:/g, '<span class="jk">$1</span>:')
+    .replace(/:\s*(".*?")/g, ': <span class="js">$1</span>')
+    .replace(/:\s*(\d+\.?\d*)/g, ': <span class="jn">$1</span>');
+}
+function hide(id) { const el=document.getElementById(id); if(el){el.classList.remove('on');} }
+
+
+// ── Create Agent ──────────────────────────────────────────────────────────────
+async function createAgent() {
+  ['ag-res','ag-err','ag-json'].forEach(hide);
+  const avatar_id     = document.getElementById('ag-avid').value.trim();
+  const name          = document.getElementById('ag-name').value.trim()   || 'Assistente Banco bai';
+  const system_prompt = document.getElementById('ag-prompt').value.trim();
+  const language      = document.getElementById('ag-lang').value;
+  const llm_model     = document.getElementById('ag-llm').value;
+  const llm_provider  = document.getElementById('ag-llm-provider').value;
+  const voice_type    = document.getElementById('ag-vprov').value;
+  const voice_id      = document.getElementById('ag-vid').value.trim();
+
+  if (!avatar_id) { showHtml('ag-err','⚠ Informe o Avatar ID (crie o avatar na etapa anterior).'); return; }
+
+  setP('ag', 30, '🔄 Configurando agente...');
+  try {
+    setP('ag', 55, '🤖 Criando agente na D-ID...');
+    const { ok, status, data } = await api('POST', '/create-agent', {
+      presenter_id: avatar_id, name, system_prompt, language, llm_model, llm_provider, voice_type, voice_id
+    });
+    setP('ag', 90, '✅ Processando...');
+    showJson('ag-json', data);
+
+    if (ok && data.id) {
+      gAgentId    = data.id;
+      gClientKey  = data.client_key || '';
+      setP('ag', 100, '✅ Agente criado!');
+      // Preenche campos do preview
+      document.getElementById('emb-id').value         = data.id;
+      document.getElementById('emb-client-key').value = data.client_key || '';
+      document.getElementById('ag-client-key').value  = data.client_key || '';
+      document.getElementById('r-agid').textContent   = data.id;
+      document.getElementById('r-agst').innerHTML     = '<span class="tag tt">Ativo</span>';
+      document.getElementById('pv-name').textContent  = name;
+      const ckMsg = data.client_key
+        ? `\nClient Key: ${data.client_key}`
+        : '\n⚠ client_key não devolvido — verifica a resposta JSON abaixo.';
+      show('ag-res', `✅ Agent ID: ${data.id}\nNome: ${name}${ckMsg}\n\nVai a "Preview do Agente" e clica "Lançar Agente".`);
+    } else {
+      setP('ag', 100, '❌ Erro');
+      const errMsg = data.description || data.message || data.error?.description || data.error?.kind || '';
+      showHtml('ag-err', `❌ Erro ${status}${errMsg ? ': ' + errMsg : ''}<pre style="margin-top:8px;font-size:10px;white-space:pre-wrap">${JSON.stringify(data, null, 2)}</pre>`);
+    }
+  } catch(e) {
+    setP('ag', 100, '❌ Falha');
+    showHtml('ag-err', `❌ Falha na conexão com o proxy.<br>Erro: ${e.message}`);
+  }
+}
+
+// ── Chat Preview (mantido para compatibilidade, já não usado) ─────────────────
+function sendMsg() {
+  const inp = document.getElementById('chat-inp');
+  if (!inp) return;
+  const msg = inp.value.trim(); if (!msg) return;
+  const box = document.getElementById('chat-msgs');
+  const u = document.createElement('div'); u.className='msg msg-u'; u.textContent=msg; box.appendChild(u);
+  inp.value = '';
+  box.scrollTop = box.scrollHeight;
+  setTimeout(() => {
+    const a = document.createElement('div'); a.className='msg msg-a';
+    a.textContent = replies[Math.floor(Math.random()*replies.length)];
+    box.appendChild(a); box.scrollTop=box.scrollHeight;
+  }, 700);
+}
+
+// ── LLM provider/model sync ───────────────────────────────────────────────────
+const LLM_OPTIONS = {
+  openai:  [['gpt-4o-global','gpt-4o-global (recomendado)'],['gpt-4o-mini','gpt-4o-mini'],['gpt-4.1','gpt-4.1'],['gpt-4.1-mini','gpt-4.1-mini'],['gpt-4.1-nano','gpt-4.1-nano'],['gpt-5-mini','gpt-5-mini'],['gpt-5-nano','gpt-5-nano']],
+  google:  [['gemini-2.5-flash','Gemini 2.5 Flash'],['gemini-2.5-flash-lite','Gemini 2.5 Flash Lite'],['gemini-3-flash','Gemini 3 Flash']],
+  'did':   [['gpt-oss-120b','D-ID OSS 120B']],
+  'd-id':  [['gpt-oss-120b','D-ID OSS 120B']],
+};
+function updateLlmModels() {
+  const provider = document.getElementById('ag-llm-provider').value;
+  const sel      = document.getElementById('ag-llm');
+  const opts     = LLM_OPTIONS[provider] || LLM_OPTIONS['openai'];
+  sel.innerHTML  = opts.map(([v,l]) => `<option value="${v}">${l}</option>`).join('');
+}
+
+// ── Avatar picker (para criar agente) ────────────────────────────────────────
+async function loadAvatarList(btn) {
+  const el = document.getElementById('avatar-picker-list');
+  el.style.marginTop = '12px';
+  el.innerHTML = '<span style="color:var(--muted);font-size:12px"><i class="ti ti-loader"></i> A carregar...</span>';
+  if (btn) btn.disabled = true;
+  try {
+    // Tenta presenters primeiro (avatares concluídos), depois avatares raw
+    const { ok, data } = await api('GET', '/presenters');
+    const list = Array.isArray(data) ? data : (data.presenters || data.clips || data.avatars || []);
+    const done = list.filter(a => {
+      const s = (a.status || '').toLowerCase();
+      return s === 'done' || s === 'ready' || s === 'trained' || s === '';
+    });
+
+    if (!ok || done.length === 0) {
+      // fallback: /avatars
+      const r2 = await api('GET', '/avatars');
+      const l2 = Array.isArray(r2.data) ? r2.data : (r2.data?.avatars || r2.data?.clips || []);
+      done.push(...l2.filter(a => ['done','ready','trained'].includes((a.status||'').toLowerCase())));
+    }
+
+    if (done.length === 0) {
+      el.innerHTML = '<span style="color:var(--muted);font-size:12px">Nenhum avatar pronto encontrado. Verifica no D-ID Studio.</span>';
+      return;
+    }
+
+    el.innerHTML = done.map(a => {
+      const pid  = a.presenter_id || a.id || '';
+      const nm   = (a.name || pid || 'Avatar').replace(/'/g, "\\'");
+      const thumb = a.thumbnail_url || '';
+      const gender = a.gender || '';
+      return `
+        <div style="display:flex;align-items:center;gap:10px;padding:10px 12px;background:rgba(123,95,255,.05);border:1px solid var(--border);border-radius:8px;margin-bottom:6px">
+          ${thumb
+            ? `<img src="${thumb}" style="width:44px;height:44px;border-radius:8px;object-fit:cover;flex-shrink:0">`
+            : `<div style="width:44px;height:44px;border-radius:8px;background:rgba(123,95,255,.2);display:flex;align-items:center;justify-content:center;flex-shrink:0"><i class="ti ti-user" style="color:var(--accent);font-size:20px"></i></div>`}
+          <div style="flex:1;min-width:0;overflow:hidden">
+            <div style="font-size:13px;font-weight:500;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${a.name || 'Avatar'}</div>
+            <code style="font-size:10px;color:var(--muted);display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${pid}</code>
+            ${gender ? `<span style="font-size:10px;color:var(--muted)">${gender}</span>` : ''}
+          </div>
+          <button class="btn btn-s" style="flex-shrink:0;border-color:var(--accent);color:var(--accent)" onclick="selectPresenter('${pid}','${nm}')">
+            <i class="ti ti-arrow-right"></i> Usar
+          </button>
+        </div>`;
+    }).join('');
+  } catch(e) {
+    el.innerHTML = `<span style="color:var(--err);font-size:12px">❌ Erro: ${e.message}</span>`;
+  } finally {
+    if (btn) btn.disabled = false;
+  }
+}
+
+function selectPresenter(pid, name) {
+  document.getElementById('ag-avid').value = pid;
+  document.getElementById('avatar-picker-list').innerHTML =
+    `<div style="color:var(--teal);font-size:12px;padding:6px 0;margin-top:8px">✅ Selecionado: <code>${pid}</code> — preenche os campos abaixo e clica "Criar Agente".</div>`;
+}
+
+// ── Embed / Launch ────────────────────────────────────────────────────────────
+function agentUrl(mode, pos) {
+  const id  = document.getElementById('emb-id').value.trim()         || gAgentId  || '';
+  const key = document.getElementById('emb-client-key').value.trim() || gClientKey || '';
+  const m   = mode || 'fabio';
+  const p   = pos  || 'bottom-right';
+  return `/agent-frame?agent=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}&mode=${m}&position=${p}`;
+}
+
+function openAgentPage() {
+  const id  = document.getElementById('emb-id').value.trim()         || gAgentId;
+  const key = document.getElementById('emb-client-key').value.trim() || gClientKey;
+  const st  = document.getElementById('agent-launch-status');
+  if (!id || !key) { st.innerHTML = '<span style="color:var(--err)">⚠ Preenche o Agent ID e o Client Key primeiro.</span>'; return; }
+  // Abre agent.html que tem a interface completa (usa /agent-frame internamente)
+  window.open(`/agent.html?agent=${encodeURIComponent(id)}&key=${encodeURIComponent(key)}`, '_blank');
+  st.innerHTML = '✅ Agente aberto em nova aba.';
+}
+
+function loadAgentIframe() {
+  const id  = document.getElementById('emb-id').value.trim()         || gAgentId;
+  const key = document.getElementById('emb-client-key').value.trim() || gClientKey;
+  const st  = document.getElementById('agent-launch-status');
+  if (!id || !key) { st.innerHTML = '<span style="color:var(--err)">⚠ Preenche o Agent ID e o Client Key primeiro.</span>'; return; }
+  const wrap = document.getElementById('agent-iframe-wrap');
+  const frm  = document.getElementById('agent-iframe');
+  // Usa /agent-frame directamente (script na HTML inicial = funciona)
+  frm.src = agentUrl('fabio', 'bottom-right');
+  frm.style.height = '500px';
+  wrap.style.display = 'block';
+  wrap.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  st.innerHTML = '✅ Agente carregado — clica no botão do avatar no canto inferior direito do painel.';
+}
+
+function stopAgent() {
+  const wrap = document.getElementById('agent-iframe-wrap');
+  const frm  = document.getElementById('agent-iframe');
+  frm.src = '';
+  wrap.style.display = 'none';
+  // Remove também o SDK embed se existir
+  const old = document.getElementById('__did_agent_script');
+  if (old) old.remove();
+  const widget = document.querySelector('did-agent');
+  if (widget) widget.remove();
+  document.getElementById('agent-launch-status').innerHTML =
+    '<span style="color:var(--muted)">Agente fechado.</span>';
+}
+
+function genEmbed() {
+  const id  = document.getElementById('emb-id').value.trim()         || gAgentId || 'SEU_AGENT_ID';
+  const key = document.getElementById('emb-client-key').value.trim() || gClientKey || 'SEU_CLIENT_KEY';
+  const mode     = document.getElementById('emb-mode').value;
+  const position = document.getElementById('emb-position').value;
+  const code =
+`<!-- D-ID Agent Embed — Banco bai -->
+<script
+  type="module"
+  src="https://agent.d-id.com/v1/index.js"
+  data-name="did-agent"
+  data-mode="${mode}"
+  data-client-key="${key}"
+  data-agent-id="${id}"
+  data-position="${position}"
+><\/script>`;
+  const el = document.getElementById('emb-out');
+  el.className = 'json-box on';
+  el.textContent = code;
+}
+
+// ── Check avatars ─────────────────────────────────────────────────────────────
+async function checkAvatars() {
+  hide('st-res');
+  try {
+    const { data } = await api('GET', '/avatars');
+    show('st-res', JSON.stringify(data, null, 2));
+  } catch(e) { show('st-res', 'Erro: ' + e.message); }
+}
+
+// ── Test connection ──────────────────────────────────────────────────────────
+async function testConn() {
+  hide('cfg-res'); hide('cfg-err');
+  try {
+    const { ok, status, data } = await api('GET', '/status');
+    if (ok) {
+      show('cfg-res', '✅ Conexão OK!\n' + JSON.stringify(data, null, 2));
+      document.getElementById('conn-label').textContent = 'API Conectada';
+    } else {
+      showHtml('cfg-err', `❌ Erro ${status}: ${JSON.stringify(data)}`);
+      document.getElementById('conn-label').textContent = 'Erro de conexão';
+    }
+  } catch(e) {
+    showHtml('cfg-err', `❌ Proxy não respondeu.<br>Inicie com: <code>node server.js</code><br>Erro: ${e.message}`);
+    document.getElementById('conn-label').textContent = 'Proxy offline';
+  }
+}
+
+// ── Init ─────────────────────────────────────────────────────────────────────
+updGD();
+setTimeout(async () => {
+  try {
+    const { ok } = await api('GET', '/status');
+    document.getElementById('conn-label').textContent = ok ? 'API Conectada' : 'Proxy online · API erro';
+  } catch { document.getElementById('conn-label').textContent = 'Proxy offline'; }
+}, 600);
+</script>
+</body>
+</html>

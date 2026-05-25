@@ -1,0 +1,19 @@
+{
+  "permissions": {
+    "allow": [
+      "WebSearch",
+      "WebFetch(domain:docs.d-id.com)",
+      "WebFetch(domain:d-id.com)",
+      "WebFetch(domain:help.d-id.com)",
+      "WebFetch(domain:medium.com)",
+      "WebFetch(domain:www.d-id.com)",
+      "Bash(curl -I --max-redirs 5 \"https://videos.viddynest.com/uploads/eM7sRRuiHB/Luena_Filda.mp4\")",
+      "WebFetch(domain:www.npmjs.com)",
+      "WebFetch(domain:github.com)",
+      "WebFetch(domain:raw.githubusercontent.com)",
+      "Bash(node -e \"require\\('./server.js'\\)\")",
+      "Bash(node --check server.js)",
+      "Bash(node -e ' *)"
+    ]
+  }
+}

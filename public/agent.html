@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+<title>Priscila — Banco bai</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+* { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:     #07070F;
+  --card:   #12121C;
+  --border: rgba(120,100,255,.18);
+  --accent: #7B5FFF;
+  --teal:   #00E5C3;
+  --text:   #E8E8F0;
+  --muted:  #7777A0;
+  --err:    #FF5C7A;
+  --warn:   #FFB547;
+  --ok:     #22c55e;
+}
+html, body { min-height: 100%; background: var(--bg); color: var(--text); font-family: 'DM Sans', sans-serif; }
+
+.topbar {
+  display: flex; align-items: center; gap: 12px; padding: 13px 20px;
+  background: rgba(7,7,15,.97); border-bottom: 1px solid var(--border);
+  position: sticky; top: 0; z-index: 10;
+}
+.logo { width: 34px; height: 34px; border-radius: 50%; background: linear-gradient(135deg,var(--accent),var(--teal)); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #fff; flex-shrink: 0; }
+.hdr-name { font-size: 14px; font-weight: 600; }
+.hdr-sub  { font-size: 11px; color: var(--muted); }
+.topbar-right { margin-left: auto; display: flex; gap: 8px; align-items: center; }
+.pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; border: 1px solid; font-family: monospace; }
+.pill-teal  { border-color: rgba(0,229,195,.3); color: var(--teal); background: rgba(0,229,195,.06); }
+.pill-err   { border-color: rgba(255,92,122,.3); color: var(--err); background: rgba(255,92,122,.06); }
+.pill-muted { border-color: var(--border); color: var(--muted); background: transparent; }
+
+.main { max-width: 620px; margin: 0 auto; padding: 22px 16px 80px; }
+
+.card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 20px 22px; margin-bottom: 14px; }
+.card-alert { border-color: rgba(255,92,122,.35); background: rgba(255,92,122,.04); }
+.card-ok    { border-color: rgba(34,197,94,.3); background: rgba(34,197,94,.03); }
+
+.card-title { font-size: 13.5px; font-weight: 600; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; }
+.step { width: 22px; height: 22px; border-radius: 50%; background: rgba(123,95,255,.2); border: 1px solid var(--accent); color: var(--accent); font-size: 11px; font-weight: 700; display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
+
+.fg { margin-bottom: 12px; }
+.fl { font-size: 11px; color: var(--muted); display: block; margin-bottom: 5px; font-weight: 500; text-transform: uppercase; letter-spacing: .4px; }
+.fi { width: 100%; background: rgba(255,255,255,.04); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 13px; color: var(--text); font-family: 'DM Sans',sans-serif; outline: none; }
+.fi:focus { border-color: rgba(123,95,255,.5); }
+.g2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+select.fi option { background: #1a1a26; }
+
+.btn { display: inline-flex; align-items: center; gap: 7px; padding: 10px 18px; border-radius: 9px; border: 1px solid; font-size: 13px; font-weight: 500; cursor: pointer; font-family: 'DM Sans',sans-serif; transition: .15s; white-space: nowrap; }
+.btn-p    { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-p:hover { opacity: .88; }
+.btn-s    { background: transparent; border-color: var(--border); color: var(--text); }
+.btn-s:hover { background: rgba(255,255,255,.05); }
+.btn-ok   { background: rgba(34,197,94,.12); border-color: rgba(34,197,94,.35); color: var(--ok); }
+.btn-ok:hover { background: rgba(34,197,94,.22); }
+.btn-warn { background: rgba(255,181,71,.1); border-color: rgba(255,181,71,.3); color: var(--warn); }
+.btn-warn:hover { background: rgba(255,181,71,.2); }
+.btn-err  { background: rgba(255,92,122,.1); border-color: rgba(255,92,122,.3); color: var(--err); }
+.btn-err:hover { background: rgba(255,92,122,.2); }
+.btn:disabled { opacity: .4; cursor: not-allowed; pointer-events: none; }
+.btn-lg { padding: 13px 26px; font-size: 14px; font-weight: 600; }
+
+.row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+
+.note { font-size: 12px; color: var(--muted); line-height: 1.7; }
+
+.msg { font-size: 12.5px; padding: 10px 14px; border-radius: 9px; margin-top: 10px; line-height: 1.7; }
+.msg-ok   { color: var(--ok);  background: rgba(34,197,94,.07); border: 1px solid rgba(34,197,94,.25); }
+.msg-err  { color: var(--err); background: rgba(255,92,122,.07); border: 1px solid rgba(255,92,122,.25); }
+.msg-warn { color: var(--warn); background: rgba(255,181,71,.07); border: 1px solid rgba(255,181,71,.25); }
+.msg-info { color: var(--text); background: rgba(123,95,255,.07); border: 1px solid rgba(123,95,255,.2); }
+
+.domain-row { display: flex; align-items: center; gap: 8px; padding: 7px 12px; border-radius: 8px; font-family: monospace; font-size: 12px; margin-bottom: 5px; }
+.domain-row.ok   { background: rgba(34,197,94,.07); border: 1px solid rgba(34,197,94,.2); color: var(--ok); }
+.domain-row.miss { background: rgba(255,181,71,.06); border: 1px solid rgba(255,181,71,.2); color: var(--warn); }
+
+.new-key-box { background: rgba(123,95,255,.08); border: 1px solid rgba(123,95,255,.3); border-radius: 10px; padding: 14px 16px; margin-top: 12px; }
+.new-key-box .label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .4px; margin-bottom: 6px; }
+.new-key-value { font-family: monospace; font-size: 13px; color: var(--teal); word-break: break-all; margin-bottom: 10px; }
+
+.spin { display: inline-block; width: 13px; height: 13px; border: 2px solid rgba(255,255,255,.2); border-top-color: currentColor; border-radius: 50%; animation: spin .8s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+pre.raw { background: rgba(0,0,0,.4); border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 11px; color: var(--muted); overflow: auto; max-height: 180px; margin-top: 10px; white-space: pre-wrap; word-break: break-all; }
+
+/* info notes */
+.notes-box { background: rgba(255,181,71,.03); border: 1px solid rgba(255,181,71,.18); border-radius: 12px; padding: 14px 18px; font-size: 12px; color: var(--muted); line-height: 2; margin-bottom: 14px; }
+.notes-box strong { color: var(--text); }
+.warn-tag { color: var(--warn); font-weight: 600; }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="logo">BB</div>
+  <div>
+    <div class="hdr-name">Priscila — Banco bai</div>
+    <div class="hdr-sub">Gestão + Lançamento do Agente D-ID</div>
+  </div>
+  <div class="topbar-right">
+    <span class="pill pill-teal">v3 Pro</span>
+    <span class="pill pill-muted" id="st-pill">aguardando</span>
+  </div>
+</div>
+
+<div class="main">
+
+  <!-- ── BLOCO 1: Credenciais ── -->
+  <div class="card">
+    <div class="card-title"><span class="step">1</span> Credenciais</div>
+    <div class="g2">
+      <div class="fg">
+        <label class="fl">Agent ID</label>
+        <input class="fi" id="cfg-agent" placeholder="v2_agt_…" oninput="onCredChange()" />
+      </div>
+      <div class="fg">
+        <label class="fl">Client Key (data-client-key)</label>
+        <input class="fi" id="cfg-key" placeholder="ck_…" oninput="onCredChange()" />
+      </div>
+    </div>
+    <div class="g2" style="margin-bottom:0">
+      <div class="fg" style="margin:0">
+        <label class="fl">Modo embed</label>
+        <select class="fi" id="cfg-mode">
+          <option value="fabio">Fabio — botão flutuante</option>
+          <option value="regular">Regular — incorporado</option>
+        </select>
+      </div>
+      <div class="fg" style="margin:0">
+        <label class="fl">Posição (Fabio)</label>
+        <select class="fi" id="cfg-pos">
+          <option value="bottom-right">Baixo direita</option>
+          <option value="bottom-left">Baixo esquerda</option>
+          <option value="center">Centro</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- ── BLOCO 2: Diagnóstico de domínio ── -->
+  <div class="card" id="domain-card">
+    <div class="card-title"><span class="step">2</span> Diagnóstico de domínio (causa do 401)</div>
+
+    <p class="note" style="margin-bottom:14px">
+      O SDK D-ID faz <code>GET api.d-id.com/agents/{id}</code> com o <em>Origin</em> do browser.
+      Se <strong style="color:var(--text)">http://localhost:3000</strong> não estiver nos
+      <code>allowed_domains</code> do client_key, a D-ID devolve <strong style="color:var(--err)">401</strong>
+      e o browser reporta também CORS error. Solução: garantir o domínio via botão abaixo.
+    </p>
+
+    <div class="row" style="margin-bottom:10px">
+      <button class="btn btn-s" id="btn-diag" onclick="runDiag()">🔍 Verificar estado actual</button>
+      <button class="btn btn-ok" id="btn-ensure" onclick="ensureLocalhost()">✅ Garantir localhost:3000</button>
+      <button class="btn btn-warn" id="btn-reset" onclick="resetKey()">🔑 Novo client_key com localhost</button>
+    </div>
+
+    <div id="diag-result"></div>
+    <div id="new-key-box" style="display:none" class="new-key-box">
+      <div class="label">⚠ Novo Client Key gerado — actualiza o campo acima</div>
+      <div class="new-key-value" id="new-key-value"></div>
+      <button class="btn btn-p" onclick="useNewKey()">↑ Usar este Client Key</button>
+    </div>
+  </div>
+
+  <!-- ── BLOCO 2b: Qualidade de voz ── -->
+  <div class="card">
+    <div class="card-title"><span class="step" style="background:rgba(0,229,195,.15);border-color:var(--teal);color:var(--teal)">🎙</span> Qualidade de Voz &amp; Lipsync</div>
+
+    <p class="note" style="margin-bottom:14px">
+      A voz <strong style="color:var(--text)">Microsoft TTS</strong> tem pausas naturais de prosódia entre frases.
+      Mudar para <strong style="color:var(--teal)">ElevenLabs</strong> elimina essas pausas e melhora a naturalidade.
+      O <code>fluent:true</code> (já activo) suaviza as transições dentro do mesmo stream.
+    </p>
+
+    <!-- Stream options info -->
+    <div class="msg msg-info" style="margin-bottom:14px;font-size:11.5px">
+      ✅ <strong>Já activo no stream:</strong>
+      <code>compatibilityMode:'off'</code> (H.264) · <code>streamWarmup:true</code> · <code>fluent:true</code> · <code>sessionTimeout:300</code>
+    </div>
+
+    <!-- Atualizar voz do agente -->
+    <div class="fg">
+      <label class="fl">Agent ID a actualizar</label>
+      <input class="fi" id="vc-agent-id" placeholder="v2_agt_… (preenche o campo do bloco 1)" />
+    </div>
+
+    <div class="g2" style="margin-bottom:12px">
+      <div class="fg" style="margin:0">
+        <label class="fl">Provedor de voz</label>
+        <select class="fi" id="vc-provider" onchange="onVcProviderChange()">
+          <option value="microsoft">Microsoft Azure TTS</option>
+          <option value="elevenlabs">ElevenLabs (recomendado)</option>
+          <option value="amazon">Amazon Polly</option>
+          <option value="google">Google TTS</option>
+        </select>
+      </div>
+      <div class="fg" style="margin:0">
+        <label class="fl">Voice ID</label>
+        <input class="fi" id="vc-voice-id" placeholder="pt-BR-FranciscaNeural" />
+      </div>
+    </div>
+
+    <!-- ElevenLabs extras (aparece só quando elevenlabs selecionado) -->
+    <div id="vc-el-extras" style="display:none;margin-bottom:12px">
+      <div class="msg msg-warn" style="font-size:11.5px;margin-bottom:10px;line-height:1.8">
+        ⚠ <strong>Passo obrigatório:</strong> a D-ID requer que a conta ElevenLabs esteja ligada em
+        <strong>D-ID Studio → Settings → Integrations → ElevenLabs</strong> antes de usar via API.<br>
+        1. Abre <a href="https://studio.d-id.com" target="_blank" style="color:var(--teal)">studio.d-id.com</a>
+        → ícone do perfil → <em>Settings</em> → <em>Integrations</em><br>
+        2. Cola a chave ElevenLabs: <code style="color:var(--teal);font-size:10.5px">sk_1927fd2a5274a3a25aa90321c8c5de64b2d4fb38b5ac47cc</code><br>
+        3. Volta aqui e clica "Actualizar voz do agente"
+      </div>
+      <div class="g2">
+        <div class="fg" style="margin:0">
+          <label class="fl">Stability (0–1)</label>
+          <input class="fi" id="vc-stability" type="number" min="0" max="1" step="0.05" value="0.5" />
+        </div>
+        <div class="fg" style="margin:0">
+          <label class="fl">Similarity Boost (0–1)</label>
+          <input class="fi" id="vc-similarity" type="number" min="0" max="1" step="0.05" value="0.75" />
+        </div>
+      </div>
+      <div class="fg" style="margin:0">
+        <label class="fl">Voice ID ElevenLabs</label>
+        <input class="fi" id="vc-el-voice-id" placeholder="arISUW7g2f0M0C4XkCSq" value="arISUW7g2f0M0C4XkCSq" />
+        <span style="font-size:10.5px;color:var(--muted);display:block;margin-top:4px">
+          Voice ID já preenchido da tua conta. Confirma em elevenlabs.io → Voices.
+        </span>
+      </div>
+    </div>
+
+    <div class="row">
+      <button class="btn btn-p" onclick="updateVoice()">💾 Actualizar voz do agente</button>
+      <button class="btn btn-s" onclick="loadAgentVoice()">🔄 Ler voz actual</button>
+    </div>
+    <div id="vc-result" style="margin-top:10px"></div>
+
+    <!-- Guia de vozes Microsoft PT -->
+    <details style="margin-top:14px">
+      <summary style="font-size:11px;color:var(--muted);cursor:pointer">▸ Vozes Microsoft recomendadas para PT</summary>
+      <div style="margin-top:8px;font-size:11.5px;color:var(--muted);line-height:2">
+        <code style="color:var(--text)">pt-BR-FranciscaNeural</code> — PT Brasil, feminina (actual)<br>
+        <code style="color:var(--text)">pt-BR-ThalitaNeural</code> — PT Brasil, feminina jovem<br>
+        <code style="color:var(--text)">pt-BR-YaraNeural</code> — PT Brasil, feminina expressiva<br>
+        <code style="color:var(--text)">pt-PT-RaquelNeural</code> — PT Portugal, feminina<br>
+        <code style="color:var(--text)">pt-PT-FernandaNeural</code> — PT Portugal, feminina (mais formal)<br>
+        <br>
+        <span style="color:var(--warn)">⚠ Gestos de mãos:</span> estão treinados NO modelo do avatar (vídeo de treino).
+        Não há parâmetro de API para desactivar. Solução: re-gravar o avatar com mãos quietas durante a fala E os 30s de silêncio.
+      </div>
+    </details>
+  </div>
+
+  <!-- ── BLOCO 3: Lançar agente ── -->
+  <div class="card">
+    <div class="card-title"><span class="step">3</span> Lançar Agente</div>
+    <p class="note" style="margin-bottom:14px">
+      Abre <code>/agent-frame</code> como página de topo (não iframe) — necessário para WebRTC
+      funcionar sem restrições de permissão de microfone/câmara.
+    </p>
+    <div class="row">
+      <button class="btn btn-p btn-lg" onclick="launch('tab')">↗ Nova aba</button>
+      <button class="btn btn-s" onclick="launch('here')">▶ Esta janela</button>
+      <button class="btn btn-s" onclick="launch('popup')">⊞ Janela popup</button>
+    </div>
+    <div class="msg msg-err" id="launch-err" style="display:none"></div>
+
+    <div style="margin-top:16px">
+      <label class="fl">URL directa (partilhar / testar no browser)</label>
+      <input class="fi" id="direct-url" readonly onclick="this.select()" style="font-family:monospace;font-size:11px;color:var(--muted)" />
+    </div>
+  </div>
+
+  <!-- ── Notas técnicas ── -->
+  <div class="notes-box">
+    <strong>⚙ Lipsync / Qualidade de stream</strong><br>
+    A página do agente já aplica <code>compatibilityMode: 'off'</code> (força H.264 em vez de VP8) e
+    <code>streamWarmup: true</code> para reduzir latência na primeira fala.<br><br>
+
+    <span class="warn-tag">⚠ Gesto de mãos após falar</span><br>
+    Não existe parâmetro de SDK para desactivar. O comportamento é aprendido nos últimos 30 s
+    de silêncio do vídeo de treino (idle behavior). <strong>Solução definitiva:</strong>
+    re-gravar o vídeo de treino mantendo mãos quietas e naturais nesses 30 s finais.
+  </div>
+
+</div><!-- /main -->
+
+<script>
+// ── Inicialização ─────────────────────────────────────────────────────────────
+const $ = id => document.getElementById(id);
+
+function get(k) {
+  return new URLSearchParams(location.search).get(k)
+      || sessionStorage.getItem('did_' + k) || '';
+}
+
+let gNewKey = null;  // client_key novo gerado pelo reset
+
+const initAgent = get('agent');
+const initKey   = get('key');
+if (initAgent) $('cfg-agent').value = initAgent;
+if (initKey)   $('cfg-key').value   = initKey;
+
+updateUrl();
+
+// Se veio com credenciais, corre diagnóstico automaticamente
+if (initAgent && initKey) setTimeout(runDiag, 400);
+
+// ── Helpers ───────────────────────────────────────────────────────────────────
+function setPill(txt, cls) {
+  const p = $('st-pill');
+  p.textContent = txt;
+  p.className = 'pill ' + (cls || 'pill-muted');
+}
+
+function frameUrl() {
+  const a = $('cfg-agent').value.trim();
+  const k = $('cfg-key').value.trim();
+  const m = $('cfg-mode').value;
+  const p = $('cfg-pos').value;
+  return `/agent-frame?agent=${encodeURIComponent(a)}&key=${encodeURIComponent(k)}&mode=${m}&position=${p}`;
+}
+
+function updateUrl() {
+  const a = $('cfg-agent').value.trim();
+  const k = $('cfg-key').value.trim();
+  $('direct-url').value = (a && k) ? location.origin + frameUrl() : '';
+}
+
+function onCredChange() {
+  updateUrl();
+}
+
+// ── Diagnóstico: lê allowed_domains actuais ───────────────────────────────────
+async function runDiag() {
+  const btn = $('btn-diag');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> A verificar…';
+
+  const resultEl = $('diag-result');
+  resultEl.innerHTML = '';
+  $('new-key-box').style.display = 'none';
+
+  try {
+    const r = await fetch('/client-key');
+    const d = await r.json();
+
+    if (!r.ok) {
+      resultEl.innerHTML = `<div class="msg msg-err">❌ Erro ${r.status} ao chamar GET /client-key:<br><code>${JSON.stringify(d)}</code></div>`;
+      return;
+    }
+
+    const domains = d.allowed_domains || [];
+    const LOCAL = [
+      'http://localhost:3000',
+      'http://localhost',
+      'localhost:3000',
+      'localhost',
+    ];
+    const hasLocal = LOCAL.some(v => domains.includes(v));
+
+    let html = `<div style="font-size:11px;color:var(--muted);margin-bottom:8px">
+      Client Key activo: <span style="font-family:monospace;color:var(--teal)">${d.client_key || '—'}</span>
+    </div>`;
+
+    if (domains.length === 0) {
+      html += `<div class="msg msg-warn">⚠ Nenhum domínio autorizado — a lista está vazia.</div>`;
+    } else {
+      LOCAL.forEach(v => {
+        const ok = domains.includes(v);
+        html += `<div class="domain-row ${ok ? 'ok' : 'miss'}">${ok ? '✓' : '✗'} ${v}</div>`;
+      });
+      const others = domains.filter(v => !LOCAL.includes(v));
+      others.forEach(v => {
+        html += `<div class="domain-row ok">✓ ${v} <span style="font-size:10px;opacity:.5">(outro)</span></div>`;
+      });
+    }
+
+    if (hasLocal) {
+      html += `<div class="msg msg-ok">✅ localhost está autorizado — se o agente ainda não aparecer, clica "Garantir localhost:3000" para reforçar ou "Novo client_key" para recriar.</div>`;
+      setPill('domínio OK', 'pill-teal');
+    } else {
+      html += `<div class="msg msg-err">❌ localhost:3000 NÃO está na lista — isto causa o erro 401 no SDK. Clica "Garantir localhost:3000" para corrigir agora.</div>`;
+      setPill('domínio em falta', 'pill-err');
+    }
+
+    // Mostra JSON cru para debug
+    html += `<details style="margin-top:8px"><summary style="font-size:11px;color:var(--muted);cursor:pointer">Mostrar resposta bruta D-ID</summary><pre class="raw">${JSON.stringify(d, null, 2)}</pre></details>`;
+
+    resultEl.innerHTML = html;
+  } catch (err) {
+    resultEl.innerHTML = `<div class="msg msg-err">❌ Erro de rede: ${err.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🔍 Verificar estado actual';
+  }
+}
+
+// ── Garantir localhost (PATCH com verificação) ────────────────────────────────
+async function ensureLocalhost() {
+  const btn = $('btn-ensure');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> A garantir…';
+
+  const resultEl = $('diag-result');
+
+  try {
+    const r = await fetch('/client-key/ensure', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    const d = await r.json();
+
+    let html = '';
+    if (d.ok) {
+      html = `<div class="msg msg-ok">✅ ${d.message || 'Localhost garantido!'}<br>
+        Client Key: <code style="color:var(--teal)">${d.client_key}</code></div>`;
+      // Lista os domínios
+      if (d.allowed_domains?.length) {
+        d.allowed_domains.forEach(v => {
+          html += `<div class="domain-row ok">✓ ${v}</div>`;
+        });
+      }
+      setPill('domínio OK', 'pill-teal');
+    } else {
+      html = `<div class="msg msg-err">❌ ${d.error || d.message || 'Falhou'}</div>`;
+      setPill('erro', 'pill-err');
+    }
+    html += `<details style="margin-top:8px"><summary style="font-size:11px;color:var(--muted);cursor:pointer">Relatório completo</summary><pre class="raw">${JSON.stringify(d, null, 2)}</pre></details>`;
+    resultEl.innerHTML = html;
+  } catch (err) {
+    resultEl.innerHTML = `<div class="msg msg-err">❌ Erro de rede: ${err.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '✅ Garantir localhost:3000';
+  }
+}
+
+// ── Reset: cria novo client_key com localhost incluído ────────────────────────
+async function resetKey() {
+  if (!confirm('Isto vai invalidar o client_key actual e gerar um novo.\nTerás de actualizar o campo "Client Key" com o novo valor.\nContinuar?')) return;
+
+  const btn = $('btn-reset');
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spin"></span> A criar…';
+
+  const resultEl = $('diag-result');
+
+  try {
+    const r = await fetch('/client-key/reset', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({}),
+    });
+    const d = await r.json();
+
+    const newKey = d.client_key;
+    let html = '';
+
+    if (r.ok && newKey) {
+      gNewKey = newKey;
+      html = `<div class="msg msg-info">🔑 Novo client_key criado com localhost incluído.<br>Clica "Usar este Client Key" para actualizar o campo.</div>`;
+      // Lista domínios do novo key
+      const doms = d.allowed_domains_sent || d.allowed_domains || [];
+      doms.forEach(v => {
+        html += `<div class="domain-row ok">✓ ${v}</div>`;
+      });
+
+      $('new-key-value').textContent = newKey;
+      $('new-key-box').style.display = 'block';
+      setPill('novo key', 'pill-teal');
+    } else {
+      html = `<div class="msg msg-err">❌ Erro ${r.status}: ${d.error || d.message || JSON.stringify(d)}</div>`;
+    }
+    html += `<details style="margin-top:8px"><summary style="font-size:11px;color:var(--muted);cursor:pointer">Resposta bruta</summary><pre class="raw">${JSON.stringify(d, null, 2)}</pre></details>`;
+    resultEl.innerHTML = html;
+  } catch (err) {
+    resultEl.innerHTML = `<div class="msg msg-err">❌ Erro de rede: ${err.message}</div>`;
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '🔑 Novo client_key com localhost';
+  }
+}
+
+// Usa o novo key gerado pelo reset
+function useNewKey() {
+  if (!gNewKey) return;
+  $('cfg-key').value = gNewKey;
+  sessionStorage.setItem('did_key', gNewKey);
+  updateUrl();
+  $('new-key-box').style.display = 'none';
+  // Corre diagnóstico com o novo key para confirmar
+  setTimeout(runDiag, 300);
+}
+
+// ── Sincroniza campo agent-id do bloco de voz com o bloco 1 ─────────────────
+document.getElementById('cfg-agent').addEventListener('input', function() {
+  $('vc-agent-id').value = this.value.trim();
+});
+if (initAgent) $('vc-agent-id').value = initAgent;
+
+// ── Bloco de voz: troca de provider ──────────────────────────────────────────
+const VC_VOICE_DEFAULTS = {
+  microsoft:  'pt-BR-FranciscaNeural',
+  elevenlabs: '',
+  amazon:     'Camila',
+  google:     'pt-BR-Neural2-C',
+};
+
+function onVcProviderChange() {
+  const p = $('vc-provider').value;
+  $('vc-el-extras').style.display = p === 'elevenlabs' ? 'block' : 'none';
+  if (!$('vc-voice-id').value || Object.values(VC_VOICE_DEFAULTS).includes($('vc-voice-id').value)) {
+    $('vc-voice-id').value = VC_VOICE_DEFAULTS[p] || '';
+  }
+  $('vc-voice-id').placeholder = VC_VOICE_DEFAULTS[p] || 'voice_id…';
+}
+
+// ── Bloco de voz: ler voz actual ─────────────────────────────────────────────
+async function loadAgentVoice() {
+  const agentId = $('vc-agent-id').value.trim() || $('cfg-agent').value.trim();
+  const result  = $('vc-result');
+  if (!agentId) { result.innerHTML = '<div class="msg msg-err">⚠ Preenche o Agent ID.</div>'; return; }
+
+  result.innerHTML = '<div class="msg msg-info"><span class="spin"></span> A ler…</div>';
+  try {
+    const r = await fetch(`/agent/${agentId}`);
+    const d = await r.json();
+    if (!r.ok) { result.innerHTML = `<div class="msg msg-err">❌ Erro ${r.status}: ${d.error || d.message}</div>`; return; }
+
+    const voice = d.presenter?.voice || {};
+    const llm   = d.llm || {};
+    result.innerHTML = `<div class="msg msg-ok" style="font-family:monospace;font-size:11.5px">
+      Voz actual: <strong>${voice.type || '?'}</strong> / <strong>${voice.voice_id || '?'}</strong><br>
+      LLM: ${llm.provider || '?'} / ${llm.model || '?'}<br>
+      Idioma: ${d.language || '?'}
+    </div>`;
+
+    // Preenche campos
+    const provOpt = $('vc-provider').querySelector(`option[value="${voice.type}"]`);
+    if (provOpt) { $('vc-provider').value = voice.type; onVcProviderChange(); }
+    if (voice.voice_id) $('vc-voice-id').value = voice.voice_id;
+    if (voice.settings?.stability)  $('vc-stability').value  = voice.settings.stability;
+    if (voice.settings?.similarity) $('vc-similarity').value = voice.settings.similarity;
+  } catch (err) {
+    result.innerHTML = `<div class="msg msg-err">❌ Erro de rede: ${err.message}</div>`;
+  }
+}
+
+// ── Bloco de voz: actualizar voz ──────────────────────────────────────────────
+async function updateVoice() {
+  const agentId  = $('vc-agent-id').value.trim() || $('cfg-agent').value.trim();
+  const provider = $('vc-provider').value;
+  // Para elevenlabs usa o campo específico, para outros usa o campo geral
+  const voiceId  = provider === 'elevenlabs'
+    ? ($('vc-el-voice-id')?.value.trim() || $('vc-voice-id').value.trim())
+    : $('vc-voice-id').value.trim();
+  const result   = $('vc-result');
+
+  if (!agentId) { result.innerHTML = '<div class="msg msg-err">⚠ Preenche o Agent ID.</div>'; return; }
+  if (!voiceId) { result.innerHTML = '<div class="msg msg-err">⚠ Preenche o Voice ID.</div>'; return; }
+
+  result.innerHTML = '<div class="msg msg-info"><span class="spin"></span> A actualizar…</div>';
+
+  const body = { voice_provider: provider, voice_id: voiceId };
+  if (provider === 'elevenlabs') {
+    body.elevenlabs_voice_id  = voiceId;
+    body.elevenlabs_stability  = parseFloat($('vc-stability').value) || 0.5;
+    body.elevenlabs_similarity = parseFloat($('vc-similarity').value) || 0.75;
+  }
+
+  try {
+    const r = await fetch(`/agent/${agentId}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(body),
+    });
+    const d = await r.json();
+    if (r.ok) {
+      const voice = d.presenter?.voice || {};
+      result.innerHTML = `<div class="msg msg-ok">
+        ✅ Voz actualizada!<br>
+        Novo: <strong>${voice.type || provider}</strong> / <strong>${voice.voice_id || voiceId}</strong><br>
+        <em style="font-size:11px">Relança o agente para ouvir a nova voz.</em>
+      </div>`;
+    } else {
+      // ElevenLabs 500 → instruções de ligação
+      const isElErr = provider === 'elevenlabs' && r.status === 500;
+      result.innerHTML = `<div class="msg msg-err">
+        ❌ Erro ${r.status}: ${d.kind || d.error || d.message || JSON.stringify(d)}
+        ${isElErr ? '<br><br><strong>→ ElevenLabs não está ligado na D-ID.</strong> Vai a studio.d-id.com → Settings → Integrations → ElevenLabs e adiciona a chave. Depois tenta novamente.' : ''}
+      </div>`;
+    }
+  } catch (err) {
+    result.innerHTML = `<div class="msg msg-err">❌ Erro de rede: ${err.message}</div>`;
+  }
+}
+
+// ── Lançar agente ─────────────────────────────────────────────────────────────
+function launch(target) {
+  const agent = $('cfg-agent').value.trim();
+  const key   = $('cfg-key').value.trim();
+  const errEl = $('launch-err');
+  errEl.style.display = 'none';
+
+  if (!agent) { errEl.textContent = '⚠ Preenche o Agent ID.'; errEl.style.display = 'block'; return; }
+  if (!key)   { errEl.textContent = '⚠ Preenche o Client Key.'; errEl.style.display = 'block'; return; }
+
+  sessionStorage.setItem('did_agent', agent);
+  sessionStorage.setItem('did_key', key);
+
+  const url = frameUrl();
+  if (target === 'here')  window.location.href = url;
+  else if (target === 'popup') window.open(url, '_blank', 'width=540,height=720,menubar=no,toolbar=no,location=no');
+  else window.open(url, '_blank');
+
+  setPill('lançado', 'pill-teal');
+}
+</script>
+</body>
+</html>

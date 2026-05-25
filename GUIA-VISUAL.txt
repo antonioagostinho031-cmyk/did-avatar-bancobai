@@ -1,0 +1,219 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                    🚀 AVATAR BANCOBAI - GUIA VISUAL                          ║
+║                                                                              ║
+║                         Deploy em 5 Minutos                                  ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  PASSO 1: PREPARAR GIT (2 minutos)                                          │
+│  ═══════════════════════════════════                                         │
+│                                                                              │
+│  Terminal:                                                                   │
+│  ┌────────────────────────────────────────────────────────────────────────┐ │
+│  │ $ git init                                                             │ │
+│  │ $ git add .                                                            │ │
+│  │ $ git commit -m "Preparar para deploy"                                │ │
+│  │                                                                        │ │
+│  │ # Criar repo no GitHub: https://github.com/new                        │ │
+│  │ # Nome: did-avatar-bancobai                                           │ │
+│  │                                                                        │ │
+│  │ $ git remote add origin https://github.com/SEU-USER/did-avatar.git   │ │
+│  │ $ git branch -M main                                                  │ │
+│  │ $ git push -u origin main                                             │ │
+│  └────────────────────────────────────────────────────────────────────────┘ │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  PASSO 2: DEPLOY NO RENDER (2 minutos)                                      │
+│  ════════════════════════════════════                                        │
+│                                                                              │
+│  1. Vai a: https://render.com                                                │
+│     ┌──────────────────────────────────────────────────────────────┐        │
+│     │  [Login with GitHub]                                         │        │
+│     └──────────────────────────────────────────────────────────────┘        │
+│                                                                              │
+│  2. Clica: [New +] → [Web Service]                                          │
+│                                                                              │
+│  3. Conecta o repositório: did-avatar-bancobai                               │
+│                                                                              │
+│  4. Configurações:                                                           │
+│     ┌──────────────────────────────────────────────────────────────┐        │
+│     │  Name:          did-avatar-bancobai                          │        │
+│     │  Region:        Frankfurt                                    │        │
+│     │  Branch:        main                                         │        │
+│     │  Build Command: npm install                                 │        │
+│     │  Start Command: npm start                                   │        │
+│     │  Plan:          Free                                         │        │
+│     └──────────────────────────────────────────────────────────────┘        │
+│                                                                              │
+│  5. Environment Variables (clicar "Advanced"):                               │
+│     ┌──────────────────────────────────────────────────────────────┐        │
+│     │  ───────────┘        │
+│                                                                              │
+│  6. Clica: [Create Web Service]                                             │
+│                                                                              │
+│  7. Aguarda 2-3 minutos... ⏳                                                │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  PASSO 3: TESTAR (1 minuto)                                                 │
+│  ═══════════════════════════                                                 │
+│                                                                              │
+│  URL: https://did-avatar-bancobai.onrender.com/agent.html                   │
+│                                                                              │
+│  Credenciais:                                                                │
+│  ┌────────────────────────────────────────────────────────────────────────┐ │
+│  │  Agent ID:    v2_agt_h5G4Iq1N                                          │ │
+│  │  Client Key:  ck_befjI-mmU6Xn541M1ToIx                                 │ │
+│  └────────────────────────────────────────────────────────────────────────┘ │
+│                                                                              │
+│  Ações:                                                                      │
+│  1. Preencher Agent ID e Client Key                                         │
+│  2. Clicar "Garantir localhost:3000"                                        │
+│  3. Clicar "↗ Nova aba"                                                     │
+│  4. Conversar com o avatar! 🎉                                              │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                           ✅ PRONTO!                                         ║
+║                                                                              ║
+║  O avatar está online e funcional em:                                        ║
+║  https://did-avatar-bancobai.onrender.com/agent.html                         ║
+║                                                                              ║
+║  Tempo total: ~5 minutos                                                     ║
+║  Custo: R$ 0,00                                                              ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  TROUBLESHOOTING                                                             │
+│  ═══════════════                                                             │
+│                                                                              │
+│  ❌ Erro 401 (Unauthorized)                                                  │
+│     → Vai a agent.html → "Garantir localhost:3000"                          │
+│     → Substitui "localhost:3000" pelo URL Render                            │
+│                                                                              │
+│  ❌ Erro 502 (Bad Gateway)                                                   │
+│     → Servidor ainda está a iniciar                                         │
+│     → Aguarda 30 segundos e recarrega                                       │
+│                                                                              │
+│  ❌ Avatar não carrega                                                       │
+│     → Verifica variáveis de ambiente no Render Dashboard                    │
+│     → Confirma que todas as API keys estão corretas                         │
+│                                                                              │
+│  ❌ Sem áudio                                                                │
+│     → Verifica permissões do browser                                        │
+│     → Permite acesso ao microfone                                           │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  PERGUNTAS PARA TESTAR O AVATAR                                             │
+│  ═══════════════════════════════                                             │
+│                                                                              │
+│  1. "Olá, quem és tu?"                                                       │
+│  2. "Quais são os serviços do BancoBai?"                                     │
+│  3. "Como posso abrir uma conta?"                                            │
+│  4. "Quais são os horários de atendimento?"                                  │
+│  5. "Preciso de ajuda com uma transferência"                                 │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  ARQUIVOS DE REFERÊNCIA                                                      │
+│  ═══════════════════════                                                     │
+│                                                                              │
+│  📄 DEPLOY.md              → Guia completo passo-a-passo                     │
+│  📄 COMANDOS-RAPIDOS.md    → Referência rápida de comandos                   │
+│  📄 APRESENTACAO.md        → Material para apresentar à chefe                │
+│  📄 RESUMO-EXECUTIVO.md    → Visão geral do projeto                          │
+│  📄 README.md              → Documentação principal                          │
+│                                                                              │
+│  🔧 check-deploy.js        → Script de verificação automática                │
+│     Executar: npm run check                                                  │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                        💡 DICAS IMPORTANTES                                  ║
+║                                                                              ║
+║  ✅ Testa o avatar 2-3 vezes antes de apresentar                             ║
+║  ✅ Prepara respostas para perguntas técnicas                                ║
+║  ✅ Grava um vídeo curto da demonstração (backup)                            ║
+║  ✅ Testa em mobile também (opcional)                                        ║
+║  ✅ Lê APRESENTACAO.md antes da reunião                                      ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+┌──────────────────────────────────────────────────────────────────────────────┐
+│                                                                              │
+│  CUSTOS ESTIMADOS                                                            │
+│  ════════════════                                                            │
+│                                                                              │
+│  Infraestrutura (Render.com):                                                │
+│  ├─ Hosting:        R$ 0,00 / mês (750h grátis)                             │
+│  ├─ SSL/HTTPS:      R$ 0,00 (incluído)                                      │
+│  └─ Domínio:        R$ 0,00 (.onrender.com)                                 │
+│                                                                              │
+│  APIs (Pay-as-you-go):                                                       │
+│  ├─ D-ID:           ~$0.30 / minuto de vídeo                                │
+│  ├─ ElevenLabs:     ~$0.30 / 1000 caracteres                                │
+│  └─ OpenAI GPT-4:   ~$0.03 / 1000 tokens                                    │
+│                                                                              │
+│  Estimativa para demonstração:                                               │
+│  └─ 100 conversas:  ~$5 USD                                                 │
+│                                                                              │
+└──────────────────────────────────────────────────────────────────────────────┘
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                                                                              ║
+║                    🎯 CHECKLIST PRÉ-APRESENTAÇÃO                             ║
+║                                                                              ║
+║  [ ] Deploy no Render concluído                                              ║
+║  [ ] URL acessível e funcional                                               ║
+║  [ ] Avatar carrega sem erro 401                                             ║
+║  [ ] Voz funciona corretamente                                               ║
+║  [ ] Chat responde em português PT                                           ║
+║  [ ] Testado 3-4 perguntas diferentes                                        ║
+║  [ ] Material de apresentação preparado                                      ║
+║  [ ] Respostas para perguntas técnicas prontas                               ║
+║                                                                              ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+
+                              🚀 BOA SORTE! 🚀
+
+                   Tens tudo para impressionar a tua chefe!
+
+
+═══════════════════════════════════════════════════════════════════════════════
+
+Para mais detalhes, consulta:
+- DEPLOY.md (guia completo)
+- COMANDOS-RAPIDOS.md (referência rápida)
+- APRESENTACAO.md (material de apresentação)
+
+═══════════════════════════════════════════════════════════════════════════════
